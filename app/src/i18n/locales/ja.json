@@ -1105,6 +1105,8 @@
     "since": "{{date}}に連携",
     "revoke": "連携を解除",
     "revokeTitle": "{{name}}との連携を解除しますか？",
-    "revokeBody": "{{name}}でToffee購読者向け先行販売を利用できなくなります。再連携するには{{name}}でもう一度Toffeeでログインしてください。"
+    "revokeBody": "{{name}}でToffee購読者向け先行販売を利用できなくなります。再連携するには{{name}}でもう一度Toffeeでログインしてください。",
+    "loadFailed": "連携中のサービスを読み込めませんでした",
+    "revokeFailed": "連携を解除できませんでした。しばらくしてからもう一度お試しください。"
   }
 }

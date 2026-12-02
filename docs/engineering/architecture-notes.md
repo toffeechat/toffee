@@ -2196,3 +2196,9 @@ idToken aud로 채널 선택). 카카오는 `KAKAO_APP_ID`가 있으면 `/v1/use
   `AgencyShareRate` 중 가장 늦은 줄, percent null = 기본값)를 씀. 이력이 없는 소속사만 사본. 사본은 이력을 고칠 때만 `syncCurrentShare`로 맞춰져서
   시드로 넣은 이력·달이 넘어가 시작된 예약 줄(창립 파트너 13개월째)을 반영하지 못했음. 정산 계산은 원래 이력 기준(`shareRateAt`).
 - **탈퇴 → 연결된 서비스 끊기**, **파트너 코드 교환 1회 보장**: 위 "약관 동의·회원 탈퇴"·"검볼" 절.
+- **서비스 서버 API 요청 제한(Q3, 12-02 사용자 결정 "10배로")**: `partners/partner-throttle.ts` `PartnerThrottle(name, partnerDefault, ipLimit)` — 라우트 단위
+  `@Throttle`의 `limit`(함수)·`getTracker`로, 본문 `clientId`·`clientSecret`이 `authenticateClient`를 통과하면 tracker `partner:<이름>`·한도
+  `PARTNER_RATE_LIMIT_<name>`(기본 token 600·subscriptions 6,000·revoke 600/분), 실패하면 `req.ip`·예전 한도(60·600·60). 저장소는 전역 `PrismaThrottlerStorage` 그대로.
+  로컬 실서버로 확인: 틀린 비밀값 70번 → 60번 401 뒤 429, 같은 IP에서 맞는 비밀값 70번 → 429 없음.
+- **데모 시드 오늘 결제(S14)**: `demo-seed.ts`가 fan3·fan4의 누가(Nougat) 구매를 시드 직전(오늘 0시 태국 이후로 고정)에 시작 → `fillMissing`이 이번 달 결제 2건을 만듦.
+- **연결된 서비스 화면(A9)**: `settings/connected.tsx` `isPending` 스피너, `isError && !data`면 `EmptyState` + [다시 시도], 끊기 실패는 `showToast(connected.revokeFailed)`.

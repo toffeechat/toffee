@@ -171,6 +171,7 @@ GitHub 값 넣는 곳: 저장소 `toffeechat/toffee` → Settings → Secrets an
 | `GUMBALL_OAUTH_CLIENT_ID` | 검볼에 주는 이름표(예: `gumball-demo`) — 비밀 아님 |
 | `GUMBALL_OAUTH_CLIENT_SECRET` | 32자 이상 무작위 값. **검볼 서버의 `TOFFEE_CLIENT_SECRET`과 같은 값** — 저장소·대화에 적지 말고 두 Railway 화면에만 |
 | `GUMBALL_OAUTH_REDIRECT_URIS` | 검볼이 돌아올 주소를 쉼표로, 글자 하나까지 같아야 함. 검볼 데모: `https://gumball-demo.toffeechat.app/auth/toffee,gumball-dev://auth/toffee`(운영은 검볼 운영 웹 주소 + `gumball://auth/toffee`) |
+| `PARTNER_RATE_LIMIT_TOKEN` / `_SUBSCRIPTIONS` / `_REVOKE` | **넣지 않아도 됨**(2026-12-02). 비밀값이 맞는 검볼 요청의 1분 한도 — 기본 600 / 6,000 / 600. 선예매 때 429가 나면 숫자만 올리고 다시 배포 |
 
 ## 3. 사업·법무
 

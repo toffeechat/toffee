@@ -1136,6 +1136,8 @@
     "since": "Conectado em {{date}}",
     "revoke": "Desconectar",
     "revokeTitle": "Desconectar {{name}}?",
-    "revokeBody": "Você não poderá usar as pré-vendas para assinantes do Toffee no {{name}}. Para reconectar, entre no {{name}} com o Toffee de novo."
+    "revokeBody": "Você não poderá usar as pré-vendas para assinantes do Toffee no {{name}}. Para reconectar, entre no {{name}} com o Toffee de novo.",
+    "loadFailed": "Não foi possível carregar os serviços conectados",
+    "revokeFailed": "Não foi possível desconectar. Tente novamente em instantes."
   }
 }

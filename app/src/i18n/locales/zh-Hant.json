@@ -1105,6 +1105,8 @@
     "since": "{{date}} 連結",
     "revoke": "解除連結",
     "revokeTitle": "要解除與 {{name}} 的連結嗎？",
-    "revokeBody": "解除後將無法在 {{name}} 使用 Toffee 訂閱者優先購票。如需重新連結，請在 {{name}} 再次使用 Toffee 登入。"
+    "revokeBody": "解除後將無法在 {{name}} 使用 Toffee 訂閱者優先購票。如需重新連結，請在 {{name}} 再次使用 Toffee 登入。",
+    "loadFailed": "無法載入已連結的服務",
+    "revokeFailed": "無法解除連結，請稍後再試。"
   }
 }

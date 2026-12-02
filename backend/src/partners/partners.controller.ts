@@ -5,6 +5,7 @@ import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { Public } from '../common/decorators/public.decorator.js';
 import type { AuthenticatedUser } from '../common/types/authenticated-user.js';
 import { PartnersService } from './partners.service.js';
+import { PartnerThrottle } from './partner-throttle.js';
 
 class AuthorizeDto {
   @IsString()
@@ -84,8 +85,9 @@ export class PartnersController {
     return this.partners.authorize(user.id, dto);
   }
 
+  // 서비스 서버 API는 비밀값이 맞으면 서비스 단위·큰 한도, 틀리면 IP 단위(2026-12-02 Q3, partner-throttle.ts)
   @Public()
-  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  @PartnerThrottle('TOKEN', 600, 60)
   @Post('partners/token')
   token(@Body() dto: TokenDto) {
     return this.partners.token(dto);
@@ -93,14 +95,14 @@ export class PartnersController {
 
   // 검볼 예매 화면마다 부르므로 넉넉히(검볼 쪽에서 짧게 캐시함)
   @Public()
-  @Throttle({ default: { limit: 600, ttl: 60_000 } })
+  @PartnerThrottle('SUBSCRIPTIONS', 6000, 600)
   @Post('partners/subscriptions')
   subscriptions(@Body() dto: SubscriptionsDto) {
     return this.partners.subscriptions(dto);
   }
 
   @Public()
-  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  @PartnerThrottle('REVOKE', 600, 60)
   @Post('partners/revoke')
   revokeFromPartner(@Body() dto: RevokeDto) {
     return this.partners.revokeFromPartner(dto);

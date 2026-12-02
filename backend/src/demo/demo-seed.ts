@@ -428,6 +428,20 @@ export async function seedDemo(prisma: Prisma.TransactionClient): Promise<void> 
     });
   }
 
+  // 오늘 결제 2건(2026-12-02 점검 6차 S14) — 위 결제는 모두 며칠~몇 주 전 시작이라 체험 결제 기록(매달 시작일에 한 건)이 이번 달엔
+  // 그 날짜가 지나야 생겼음. 매달 1~8일엔 소속사 "한눈에" 첫 카드가 "฿0 · 이번 달엔 아직 결제가 없어요"로 보여서, 시드를 돌린 날(새벽 초기화)
+  // 결제한 구매를 넣어 늘 이번 달 결제가 있게. 오늘 0시(태국)보다 앞으로는 안 가게 — 1일 새벽에도 이번 달
+  const todayStart = startOfTodayInZone().getTime();
+  const earlierToday = (minutes: number) => new Date(Math.max(Date.now() - minutes * 60_000, todayStart));
+  for (const [fanId, minutes] of [
+    [DEMO_IDS.fan3, 40],
+    [DEMO_IDS.fan4, 15],
+  ] as const) {
+    const at = earlierToday(minutes);
+    await prisma.purchase.create({ data: { userId: fanId, actorId: nougat.id, priceCents: nougat.monthlyPriceCents, startedAt: at } });
+    await prisma.subscription.create({ data: { userId: fanId, actorId: nougat.id, startedAt: at, streakStartedAt: at } });
+  }
+
   // 신고/모더레이션 큐 데모용
   await prisma.report.create({
     data: {

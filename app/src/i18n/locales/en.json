@@ -1118,6 +1118,8 @@
     "since": "Connected {{date}}",
     "revoke": "Disconnect",
     "revokeTitle": "Disconnect {{name}}?",
-    "revokeBody": "You won't be able to use Toffee subscriber presales on {{name}}. To reconnect, sign in to {{name}} with Toffee again."
+    "revokeBody": "You won't be able to use Toffee subscriber presales on {{name}}. To reconnect, sign in to {{name}} with Toffee again.",
+    "loadFailed": "Couldn't load connected services",
+    "revokeFailed": "Couldn't disconnect. Please try again in a moment."
   }
 }
