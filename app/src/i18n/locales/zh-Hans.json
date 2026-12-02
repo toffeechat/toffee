@@ -1105,6 +1105,8 @@
     "since": "{{date}} 关联",
     "revoke": "解除关联",
     "revokeTitle": "要解除与 {{name}} 的关联吗？",
-    "revokeBody": "解除后将无法在 {{name}} 使用 Toffee 订阅者优先购票。如需重新关联，请在 {{name}} 再次使用 Toffee 登录。"
+    "revokeBody": "解除后将无法在 {{name}} 使用 Toffee 订阅者优先购票。如需重新关联，请在 {{name}} 再次使用 Toffee 登录。",
+    "loadFailed": "无法加载已关联的服务",
+    "revokeFailed": "无法解除关联，请稍后再试。"
   }
 }

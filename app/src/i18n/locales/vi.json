@@ -1105,6 +1105,8 @@
     "since": "Liên kết ngày {{date}}",
     "revoke": "Hủy liên kết",
     "revokeTitle": "Hủy liên kết {{name}}?",
-    "revokeBody": "Bạn sẽ không dùng được quyền mua trước dành cho người đăng ký Toffee trên {{name}}. Để liên kết lại, hãy đăng nhập {{name}} bằng Toffee."
+    "revokeBody": "Bạn sẽ không dùng được quyền mua trước dành cho người đăng ký Toffee trên {{name}}. Để liên kết lại, hãy đăng nhập {{name}} bằng Toffee.",
+    "loadFailed": "Không tải được dịch vụ đã liên kết",
+    "revokeFailed": "Không thể hủy liên kết. Vui lòng thử lại sau."
   }
 }
