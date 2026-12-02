@@ -527,6 +527,12 @@ export class AuthService {
       }),
       this.prisma.pushDevice.deleteMany({ where: { userId } }),
       this.prisma.parentalConsent.deleteMany({ where: { userId } }),
+      // 연결된 서비스(검볼 등)도 끊음(점검 6차 S12) — 빠져 있어서 탈퇴 뒤에도 서비스가 구독을 물으면 "연결 중"으로 답했음(PDPA 삭제 요청이
+      // 연결된 서비스까지 가야 함). 끊긴 sub엔 LINK_REVOKED로 답하므로 서비스 쪽은 다음 조회 때 연결 해제를 알게 됨
+      this.prisma.partnerLink.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: now, codeHash: null, codeExpiresAt: null, codeChallenge: null, codeRedirectUri: null },
+      }),
       ...(user.status === UserStatus.BANNED ? [] : [this.prisma.authIdentity.deleteMany({ where: { userId } })]),
       this.prisma.user.update({
         where: { id: userId },

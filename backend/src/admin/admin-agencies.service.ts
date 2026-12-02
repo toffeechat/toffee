@@ -42,7 +42,8 @@ export class AdminAgenciesService {
   // 운영자용 목록 — 팬 공개 목록(GET /agencies)과 달리 스태프 수까지
   async findAll() {
     const agencies = await this.prisma.agency.findMany({ select: ADMIN_AGENCY_SELECT, orderBy: { name: 'asc' } });
-    return Promise.all(agencies.map((agency) => this.toResponse(agency)));
+    const percents = await this.currentPercents(agencies.map((agency) => agency.id));
+    return Promise.all(agencies.map((agency) => this.toResponse(agency, percents)));
   }
 
   // 로고는 소속사가 생긴 뒤에 올릴 수 있음(업로드 경로에 소속사 id가 들어감) — 만들 땐 외부 주소만
@@ -55,7 +56,7 @@ export class AdminAgenciesService {
     });
     // 작업 기록(2026-10-27) — 소속사는 정산·모니터링 권한의 단위라 누가 만들었는지 남김
     await this.audit.record(adminId, 'AGENCY_CREATE', 'AGENCY', agency.id, { name: agency.name });
-    return this.toResponse(agency);
+    return this.toResponse(agency, await this.currentPercents([agency.id]));
   }
 
   // logoUrl: POST /admin/uploads(target AGENCY)로 받은 키, 외부 주소, 또는 null(삭제)
@@ -86,7 +87,7 @@ export class AdminAgenciesService {
     if (dto.logoUrl !== undefined && dto.logoUrl !== existing.logoUrl && isStorageKey(existing.logoUrl)) {
       await this.media.deleteQuietly(existing.logoUrl);
     }
-    return this.toResponse(agency);
+    return this.toResponse(agency, await this.currentPercents([id]));
   }
 
   /** 배분율 이력(2026-10-27) — 오래된 달부터 + 이번 달 비율·마지막 마감 달(이 달까지는 못 바꿈) */
@@ -185,8 +186,30 @@ export class AdminAgenciesService {
     if (last && month <= last) throw new ConflictException(appError('SHARE_RATE_MONTH_CLOSED', { month: last }));
   }
 
-  private async toResponse({ _count, ...agency }: { id: string; name: string; logoUrl: string | null; revenueSharePercent: number | null; createdAt: Date; _count: { actors: number; staff: number } }) {
-    return { ...agency, logoUrl: await this.media.resolveImageUrl(agency.logoUrl), actorCount: _count.actors, staffCount: _count.staff };
+  /**
+   * 이번 달 배분율(점검 6차 S11) — 목록이 사본(Agency.revenueSharePercent)을 읽으면 이력을 고칠 때만 맞춰져서, 시드로 넣은 이력이나
+   * 달이 넘어가 예약한 줄(창립 파트너 13개월째 60%)이 시작돼도 옛 값이 보였음. 이력에서 바로 계산 — null = 기본값(화면은 "기본값").
+   * 이력이 없는 소속사는 Map에 없음 → 사본 그대로.
+   */
+  private async currentPercents(ids: string[], now = new Date()): Promise<Map<string, number | null>> {
+    if (ids.length === 0) return new Map();
+    const month = monthOf(now);
+    const rows = await this.prisma.agencyShareRate.findMany({
+      where: { agencyId: { in: ids }, fromMonth: { lte: month } },
+      select: { agencyId: true, fromMonth: true, percent: true },
+      orderBy: { fromMonth: 'desc' },
+    });
+    const result = new Map<string, number | null>();
+    for (const row of rows) if (!result.has(row.agencyId)) result.set(row.agencyId, row.percent);
+    return result;
+  }
+
+  private async toResponse(
+    { _count, ...agency }: { id: string; name: string; logoUrl: string | null; revenueSharePercent: number | null; createdAt: Date; _count: { actors: number; staff: number } },
+    percents: Map<string, number | null>,
+  ) {
+    const revenueSharePercent = percents.has(agency.id) ? (percents.get(agency.id) ?? null) : agency.revenueSharePercent;
+    return { ...agency, revenueSharePercent, logoUrl: await this.media.resolveImageUrl(agency.logoUrl), actorCount: _count.actors, staffCount: _count.staff };
   }
 
   // 배우 소속 변경(이적/무소속 전환) — Actor.agencyId와 ActorAgencyHistory를 반드시 한 트랜잭션에서

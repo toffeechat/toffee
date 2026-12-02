@@ -386,3 +386,28 @@ describe('JWT 수명 읽기', () => {
     expect(jwtLifetimeMs('soon')).toBe(30 * 86_400_000);
   });
 });
+
+describe('탈퇴할 때 연결된 서비스도 끊음(점검 6차 S12)', () => {
+  it('partnerLink를 아직 연결 중인 것만 revokedAt + 코드 지우기', async () => {
+    const op = (name: string) => vi.fn((args: unknown) => ({ name, args }));
+    const prisma = {
+      user: { findUniqueOrThrow: vi.fn().mockResolvedValue({ role: 'USER', status: 'ACTIVE', profileImageUrl: null }), update: op('user.update') },
+      subscription: { findMany: vi.fn().mockResolvedValue([]), updateMany: op('subscription.updateMany') },
+      supportAttachment: { findMany: vi.fn().mockResolvedValue([]), deleteMany: op('supportAttachment.deleteMany') },
+      purchase: { updateMany: op('purchase.updateMany') },
+      subscriptionEvent: { createMany: op('subscriptionEvent.createMany') },
+      pushDevice: { deleteMany: op('pushDevice.deleteMany') },
+      parentalConsent: { deleteMany: op('parentalConsent.deleteMany') },
+      authIdentity: { deleteMany: op('authIdentity.deleteMany') },
+      partnerLink: { updateMany: op('partnerLink.updateMany') },
+      $transaction: vi.fn().mockResolvedValue([]),
+    };
+    const service = new AuthService({ get: () => undefined } as unknown as ConfigService, {} as JwtService, prisma as unknown as PrismaService, {} as ModerationService, { deleteQuietly: vi.fn() } as unknown as MediaService);
+    await service.deleteAccount('u1');
+    const ops = prisma.$transaction.mock.calls[0][0] as { name: string; args: { where: unknown; data: Record<string, unknown> } }[];
+    const revoke = ops.find((o) => o.name === 'partnerLink.updateMany');
+    expect(revoke?.args.where).toEqual({ userId: 'u1', revokedAt: null });
+    expect(revoke?.args.data).toMatchObject({ codeHash: null, codeExpiresAt: null });
+    expect(revoke?.args.data.revokedAt).toBeInstanceOf(Date);
+  });
+});
