@@ -109,6 +109,12 @@ describe('검볼 토피 연결(PartnersService)', () => {
     expect(await service.preview('u1', 'gumball-dev', REDIRECT)).toMatchObject({ linked: true });
   });
 
+  it('같은 코드로 동시에 두 번 교환하면 한 번만 통과(점검 6차 S13)', async () => {
+    const code = await authorize();
+    const results = await Promise.allSettled([exchange(code), exchange(code)]);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+  });
+
   it('소셜 로그인 연결 없이 이메일만 적힌 계정(개발·데모 로그인)은 emailVerified false', async () => {
     const ok = await exchange(await authorize('u3'));
     expect(ok).toMatchObject({ email: 'fan3@toffee.demo', emailVerified: false });

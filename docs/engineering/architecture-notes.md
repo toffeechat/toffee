@@ -149,6 +149,13 @@ Supabase Storage 같은 실제 파일 저장소 자체가 코드에 연동돼 �
   BANNED가 아니면 `AuthIdentity` 삭제(같은 소셜로 새 가입 가능), BANNED면 남겨서 재가입 차단. JWT 검증에서
   `deletedAt`이면 401("탈퇴한 계정"). 팬 답장 목록·인용에서 탈퇴한 팬은 `fanUser: null`/가림. 운영자 회원 목록에 탈퇴 표시,
   탈퇴 계정 역할 변경 불가.
+- 탈퇴와 스토어 구독(2026-11-24): 앱 `(tabs)/mypage.tsx`가 `willRenew` 스토어 구독(`renewingStores`)이 있으면 탈퇴 버튼 위에 안내 상자(IOS면 해지 안내,
+  ANDROID만이면 자동 해지 안내, 스토어 링크는 `deviceStore`와 같을 때만). 서버 `StoreRenewalService.stopDeletedUserRenewals`(매시간 `run()` 안) —
+  `user.deletedAt != null`인 ANDROID `willRenew` 구매를 활동 종료 해지와 같은 `cancelRenewal`로(먼저 `willRenew=false` 표시한 쪽만 구글 cancel, 실패하면 되돌림).
+  애플 갱신 알림은 `SubscriptionsService`의 알림 처리에서 `user.deletedAt`이면 `ledger.record`만 하고 방은 안 열고 `alerts.notify('REFUND', …)`, 구글 첫 결제
+  acknowledge 안 함(3일 뒤 스토어 자동 환불).
+- 탈퇴와 연결된 서비스(2026-12-01 점검 6차): `deleteAccount` 트랜잭션에 `partnerLink.updateMany({ userId, revokedAt: null } → revokedAt·code* null)`.
+  끊긴 sub로 `partners/subscriptions`를 부르면 404 `LINK_REVOKED`. 검볼에 탈퇴를 밀어 알리는 웹훅은 아직 없음(검볼 열기 전 결정).
 - 문의하기: 앱 `EXPO_PUBLIC_SUPPORT_EMAIL`(없으면 "준비 중"), `lib/support.ts`가 회원번호·앱 버전을 본문에 넣어 mailto.
 - 시드 데모 계정은 동의 완료 상태로 생성(`AGREED`).
 - 마이페이지를 ScrollView로 바꿈(항목이 늘어서 작은 화면에서 잘림 방지).
@@ -2170,6 +2177,8 @@ idToken aud로 채널 선택). 카카오는 `KAKAO_APP_ID`가 있으면 `/v1/use
   `GET me/partner-links`, `DELETE me/partner-links/:partner` / (서비스 서버, @Public + 본문의 clientId·clientSecret) `POST partners/token {code, codeVerifier, redirectUri}` → `{sub, nickname, email, emailVerified, locale}`(emailVerified는 아래 2026-11-25)
   (코드는 맞든 틀리든 한 번 보면 지움, 비밀값이 틀리면 코드는 그대로), `POST partners/subscriptions {sub, artistIds≤20}` → `{artists: {[id]: summary}}`(끊겼으면 404 `LINK_REVOKED`, 정지·차단 계정은 전부 inactive),
   `POST partners/revoke {sub}`.
+- 코드 교환은 `updateMany({ id, codeHash })` count 1일 때만 통과(2026-12-01 점검 6차 — 읽고 지우는 사이 조건이 없어 동시에 두 번 교환하면 둘 다 성공했음).
+  탈퇴(`deleteAccount`)하면 그 회원의 연결을 모두 revoke.
 - 구독 요약: 방 = 아티스트 개인방 + `CoupleMember.memberId = 아티스트`인 커플방, 열린 `Subscription`(cancelledAt null)의 가장 이른 `streakStartedAt` 기준 꽉 찬 개월(2026-11-25부터 — 만료 뒤 24시간 안 재구독은 이어짐, 그 뒤 재구독은 0부터).
 - **2026-11-25 main 반영 때 바꾼 것**: 마이그레이션 폴더를 `20261125120000_partner_links`로(최신 `20261124120000_rate_limit_hits` 뒤 — 10-28 날짜 그대로면 이미 적용된 10-29·11-24보다 앞 순서가 됨).
   `token` 응답에 `emailVerified`(검볼 보안 점검 요청 — 검볼은 true일 때만 같은 이메일 계정과 자동 연결): `emailVerified(email, _count.authIdentities)` = 이메일이 있고 `AuthIdentity`가 1개 이상.
@@ -2180,3 +2189,10 @@ idToken aud로 채널 선택). 카카오는 `KAKAO_APP_ID`가 있으면 `/v1/use
 - 앱: `app/connect/[clientId].tsx`(파라미터 redirect_uri·state·code_challenge·code_challenge_method=S256), `lib/partner-connect.ts`(로그인 전 주소 기억), AuthGate가 `connect`를 로그인 전 허용 +
   온보딩 끝난 뒤 기억한 주소로, `app/settings/connected.tsx`. 오류 코드 `PARTNER_INVALID_REQUEST`(9개 언어).
 - 검볼 쪽 구현은 `toffeechat/gumball` `backend/src/toffee/*`·`auth/toffee-auth.controller.ts`(구독 요약을 Redis에 60초만, DB엔 sub만).
+
+## 2026-12-01 점검 6차에서 바뀐 구현 규칙
+
+- **운영자 소속사 목록 배분율**: `AdminAgenciesService.toResponse`가 사본 `Agency.revenueSharePercent` 대신 `currentPercents(ids)`(이번 달 이하
+  `AgencyShareRate` 중 가장 늦은 줄, percent null = 기본값)를 씀. 이력이 없는 소속사만 사본. 사본은 이력을 고칠 때만 `syncCurrentShare`로 맞춰져서
+  시드로 넣은 이력·달이 넘어가 시작된 예약 줄(창립 파트너 13개월째)을 반영하지 못했음. 정산 계산은 원래 이력 기준(`shareRateAt`).
+- **탈퇴 → 연결된 서비스 끊기**, **파트너 코드 교환 1회 보장**: 위 "약관 동의·회원 탈퇴"·"검볼" 절.

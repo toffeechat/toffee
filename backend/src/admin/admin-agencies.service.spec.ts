@@ -41,12 +41,35 @@ describe('소속·소속사 등록 작업 기록(2026-10-27)', () => {
         create: vi.fn().mockResolvedValue({ id: 'ag9', name: '새 소속사', logoUrl: null, revenueSharePercent: null, createdAt: new Date(), _count: { actors: 0, staff: 0 } }),
       },
       user: { findUnique: vi.fn().mockResolvedValue({ role: 'AGENCY_STAFF', agencyId: null }), update: vi.fn().mockResolvedValue({ id: 'u1' }) },
+      agencyShareRate: { findMany: vi.fn().mockResolvedValue([]) },
     };
     const { service, record } = setup(prisma);
     await service.assignStaff('admin', 'u1', 'ag1');
     expect(record).toHaveBeenCalledWith('admin', 'STAFF_AGENCY', 'USER', 'u1', { from: null, to: 'ag1' });
     await service.create('admin', { name: ' 새 소속사 ' } as never);
     expect(record).toHaveBeenCalledWith('admin', 'AGENCY_CREATE', 'AGENCY', 'ag9', { name: '새 소속사' });
+  });
+});
+
+describe('운영자 소속사 목록의 이번 달 배분율(점검 6차 S11)', () => {
+  it('사본(revenueSharePercent)이 아니라 이력에서 이번 달 줄을 읽음 — 이력 없으면 사본, percent null이면 기본값', async () => {
+    const agency = (id: string, revenueSharePercent: number | null) => ({ id, name: id, logoUrl: null, revenueSharePercent, createdAt: new Date(), _count: { actors: 0, staff: 0 } });
+    const findMany = vi.fn().mockResolvedValue([
+      // fromMonth 내림차순(서비스가 요청한 순서) — 소속사별 첫 줄이 이번 달 비율
+      { agencyId: 'demo', fromMonth: '2026-10', percent: 70 },
+      { agencyId: 'reset', fromMonth: '2026-09', percent: null },
+      { agencyId: 'demo', fromMonth: '2026-01', percent: 50 },
+    ]);
+    const prisma = {
+      agency: { findMany: vi.fn().mockResolvedValue([agency('demo', null), agency('reset', 70), agency('legacy', 55)]) },
+      agencyShareRate: { findMany },
+    };
+    const media = { resolveImageUrl: vi.fn().mockResolvedValue(null) };
+    const service = new AdminAgenciesService(prisma as unknown as PrismaService, media as unknown as MediaService, { record: vi.fn() } as unknown as AuditService, { get: () => undefined } as unknown as ConfigService);
+    const list = await service.findAll();
+    expect(list.map((a) => [a.id, a.revenueSharePercent])).toEqual([['demo', 70], ['reset', null], ['legacy', 55]]);
+    // 아직 시작 안 한 예약 줄은 빼고 읽음
+    expect(findMany.mock.calls[0][0].where.fromMonth.lte).toMatch(/^\d{4}-\d{2}$/);
   });
 });
 

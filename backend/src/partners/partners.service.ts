@@ -82,9 +82,12 @@ export class PartnersService {
       link.codeExpiresAt > new Date() &&
       link.codeRedirectUri === input.redirectUri &&
       link.codeChallenge === pkceChallenge(input.codeVerifier);
-    // 맞든 틀리든 코드는 한 번 보면 끝
-    if (link) await this.prisma.partnerLink.update({ where: { id: link.id }, data: { codeHash: null, codeExpiresAt: null, codeChallenge: null, codeRedirectUri: null } });
-    if (!valid || link.user.status !== UserStatus.ACTIVE) throw new BadRequestException(appError('PARTNER_INVALID_GRANT'));
+    // 맞든 틀리든 코드는 한 번 보면 끝. 코드가 그대로일 때만 지우고 그 한 번만 통과(점검 6차 S13 — 읽고 지우는 사이에 조건이 없어
+    // 같은 코드로 동시에 두 번 교환하면 둘 다 성공했음)
+    const consumed = link
+      ? (await this.prisma.partnerLink.updateMany({ where: { id: link.id, codeHash: hash(input.code) }, data: { codeHash: null, codeExpiresAt: null, codeChallenge: null, codeRedirectUri: null } })).count === 1
+      : false;
+    if (!valid || !consumed || link.user.status !== UserStatus.ACTIVE) throw new BadRequestException(appError('PARTNER_INVALID_GRANT'));
     await this.prisma.partnerLink.update({ where: { id: link.id }, data: { lastUsedAt: new Date() } });
     const email = link.user.email ?? null;
     return { sub: link.sub, nickname: link.user.nickname ?? null, email, emailVerified: emailVerified(email, link.user._count.authIdentities), locale: link.user.locale ?? null };
