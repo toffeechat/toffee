@@ -126,6 +126,8 @@ const config: ExpoConfig = {
     // 링크 단계에서 충돌함(RNFirebase가 pod install을 막음). 2026-10-04 첫 EAS iOS 빌드에서 발견
     ['@react-native-firebase/app', { ios: { disableSPM: true } }],
     '@react-native-firebase/messaging',
+    // SDK 58 AppDelegate엔 위 플러그인이 FirebaseApp.configure()를 못 넣어서 앱이 켜지자마자 꺼졌음(2026-12-11) — 우리가 직접 넣음
+    './plugins/with-firebase-configure',
     // 안드로이드 상태 표시줄 알림 아이콘은 흰 실루엣이어야 함(없으면 앱 아이콘이 흰 네모로 뭉개져 보임)
     // 아래 알림 색이 Firebase 메시징 라이브러리의 기본값(@color/white)과 부딪히지 않게(2026-10-28) — 매니페스트 수정은 나중에 적힌 플러그인부터
     // 실행돼서 expo-notifications보다 앞에 둬야 그 값이 들어간 뒤에 붙음
