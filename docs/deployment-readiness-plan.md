@@ -26,6 +26,18 @@
 
 ---
 
+## 2026-12-11 — 아이폰 프리뷰 앱(1.1.0)이 켜자마자 꺼지는 문제 고침
+
+- **계기**: 사용자 "폰에 깔린 토피 dev를 누르면 다시 홈으로 나간다". 서명(2027-10-04까지)·최근 OTA(11-26·12-02, 화면·문구만)는 원인이 아니었습니다.
+- **원인**: 11-24 Expo SDK 58 빌드부터 AppDelegate가 SceneDelegate 구조로 바뀌어 `factory.startReactNative(` 줄이 없어짐 →
+  `@react-native-firebase/app` 플러그인(26.4.2)이 `FirebaseApp.configure()`를 넣을 자리를 못 찾고 건너뜀(prebuild 경고만, `import FirebaseCore`는 들어감).
+  앱 시작 알림에서 `@react-native-firebase/messaging`이 `[FIRMessaging messaging]`을 부를 때 Firebase가 꺼져 있어 예외로 종료. 11-24에는 웹·번들·prebuild까지만
+  확인하고 실기기 실행은 못 해서 놓침. 웹 데모는 이 네이티브 코드가 없어 영향 없음.
+- **수정**: `app/plugins/with-firebase-configure.js` — didFinishLaunching의 `return super.application(...)` 바로 위에 `FirebaseApp.configure()`(이미 있으면 건너뜀).
+  preview 값으로 prebuild해서 들어간 것 확인, tsc·eslint·단위 60개 통과.
+- **남은 일**: 네이티브 변경이라 OTA로는 안 됨 → main 반영 후 iOS preview 새 빌드, 폰에 다시 설치(사용자 확인 대기). 11-24 안드로이드 1.1.0 빌드도 Gradle 오류로 실패한 상태 —
+  로그 확인 후 고칠 것. 업로드된 Firebase 서비스 계정 키는 이 수정에 필요 없음(저장소에 넣지 않음, 콘솔에서 새 키로 교체 권장).
+
 ## 2026-12-02 (이어서) — 6차 남은 것: S14·A9·Q3
 
 - **S14 데모 소속사 첫 화면 정산 ฿0**: 데모 체험 결제는 시작일부터 매달 같은 날에만 기록돼서, 시드 결제가 모두 며칠~몇 주 전이면 월초엔 이번 달 결제가 없었음
