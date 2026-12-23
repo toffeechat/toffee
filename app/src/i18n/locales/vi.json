@@ -341,9 +341,12 @@
   },
   "deleteAccount": {
     "title": "Xóa tài khoản",
-    "body": "Xóa tài khoản sẽ xóa các thông tin như biệt danh và ngày sinh của bạn, và không thể hoàn tác.\n\n• Nếu bạn đang có gói đăng ký, hãy hủy trong App Store hoặc Google Play trước. Xóa tài khoản không dừng việc thanh toán của cửa hàng.\n• Bạn sẽ không xem lại được các cuộc trò chuyện. Hãy lưu trước những ảnh, tin nhắn thoại hoặc video bạn muốn giữ.\n• Câu trả lời bạn đã gửi sẽ hiển thị với nghệ sĩ là \"Fan đã xóa tài khoản\".",
+    "body": "Xóa tài khoản sẽ xóa các thông tin như biệt danh và ngày sinh của bạn, và không thể hoàn tác.\n\n• Hãy hủy gói đăng ký App Store trước — xóa tài khoản không dừng việc thanh toán của App Store. Với Google Play, lần thanh toán tiếp theo sẽ tự động tắt khi bạn xóa tài khoản (kỳ hiện tại không được hoàn tiền).\n• Bạn sẽ không xem lại được các cuộc trò chuyện. Hãy lưu trước những ảnh, tin nhắn thoại hoặc video bạn muốn giữ.\n• Câu trả lời bạn đã gửi sẽ hiển thị với nghệ sĩ là \"Fan đã xóa tài khoản\".",
     "confirm": "Xóa",
-    "failed": "Không xóa được tài khoản. Vui lòng thử lại."
+    "failed": "Không xóa được tài khoản. Vui lòng thử lại.",
+    "storeActiveTitle": "Bạn vẫn còn gói đăng ký đang hoạt động",
+    "storeActiveBody": "Xóa tài khoản không dừng việc thanh toán của {{store}}. Vui lòng hủy trong phần quản lý gói đăng ký trước khi xóa tài khoản.",
+    "storeActiveAndroid": "Khi xóa tài khoản, lần thanh toán Google Play tiếp theo sẽ tự động tắt. Kỳ hiện tại không được hoàn tiền; để hủy ngay, hãy dùng phần quản lý gói đăng ký."
   },
   "discover": {
     "tagline": "Closer to what matters.",
@@ -390,7 +393,7 @@
   },
   "actorProfile": {
     "back": "Quay lại",
-    "membership": "Toffee Membership",
+    "membership": "Hội viên Toffee",
     "perMonth": "/ tháng",
     "benefitDm": "Nhắn tin riêng – trò chuyện với {{name}}",
     "benefitDmSub": "Trả lời bất cứ lúc nào",
@@ -509,7 +512,9 @@
     "demoRole": {
       "agency": "Công ty quản lý",
       "artist": "Nghệ sĩ",
-      "fan": "Fan",
+      "fan": "Fan 1",
+      "fan2": "Fan 2",
+      "former": "Công ty cũ",
       "admin": "Quản trị viên",
       "email": "Bằng email"
     },
@@ -823,7 +828,8 @@
   },
   "consoleNav": {
     "dashboard": "Bảng thống kê",
-    "artists": "Nghệ sĩ"
+    "artists": "Nghệ sĩ",
+    "overview": "Tổng quan"
   },
   "consoleAlerts": {
     "anArtist": "Nghệ sĩ trực thuộc",
@@ -1011,5 +1017,96 @@
   "streak": {
     "yearBadge": "1 năm+",
     "yearBadgeLabel": "Fan đã đăng ký hơn 1 năm"
+  },
+  "overview": {
+    "title": "Tổng quan",
+    "heroLabel": "Dự kiến quyết toán của công ty tháng này",
+    "heroSub": "Phần của công ty {{percent}}% trên {{gross}} fan thanh toán",
+    "heroEmpty": "Tháng này chưa có thanh toán",
+    "toSettlement": "Xem quyết toán",
+    "subscribers": "Fan đang đăng ký",
+    "subscribersSub": "{{days}} ngày gần nhất",
+    "replies": "Fan trả lời",
+    "repliesSub": "{{value}} trả lời mỗi tin nhắn",
+    "repliesNoMessages": "Không có tin nhắn đã gửi trong khoảng này",
+    "countries": "Quốc gia của fan",
+    "byArtist": "Người đăng ký theo nghệ sĩ",
+    "more": "Bảng thống kê"
+  },
+  "settlementSummary": {
+    "payoutLabel": "Số tiền dự kiến trả cho công ty",
+    "share": "Tỷ lệ chia {{percent}}%",
+    "nextShare": "{{percent}}% từ {{month}}",
+    "closed": "Tháng đã chốt",
+    "openCurrent": "Tháng hiện tại · số liệu còn thay đổi",
+    "openPast": "Chưa chốt · có thể thay đổi nếu hoàn tiền",
+    "sandbox": "Gồm thanh toán thử",
+    "flowTitle": "Từ tiền fan trả đến phần của công ty",
+    "agencyShort": "Phần công ty",
+    "agencyShare": "Phần công ty {{percent}}%",
+    "byArtist": "Dự kiến theo nghệ sĩ",
+    "pcNote": "Bảng chi tiết theo phòng và tải CSV xem trên máy tính"
+  },
+  "compactDashboard": {
+    "trend": "Xu hướng",
+    "trendSubs": "Đăng ký",
+    "trendActivity": "Tin nhắn",
+    "rank": {
+      "subscribers": "Người đăng ký",
+      "idle": "Lâu chưa gửi",
+      "newSubs": "Đăng ký mới",
+      "replies": "Trả lời",
+      "cancellations": "Hủy",
+      "engagement": "Tương tác"
+    }
+  },
+  "demoView": {
+    "hint": "Chỉ trong bản demo — chuyển ngay bằng cùng mã",
+    "asFan": "Xem giao diện fan",
+    "asArtist": "Xem giao diện nghệ sĩ",
+    "bannerFan": "Đang xem như fan",
+    "bannerArtist": "Đang xem như nghệ sĩ",
+    "back": "Về trang công ty",
+    "failed": "Không chuyển được. Hãy thử lại sau"
+  },
+  "pcContinue": {
+    "open": "Xem tiếp trên máy tính",
+    "menuHint": "Sao chép hoặc gửi liên kết để mở trên màn hình lớn",
+    "title": "Trên máy tính, mọi thứ nằm gọn một màn hình",
+    "body": "Mở địa chỉ này trên trình duyệt máy tính và đăng nhập cùng tài khoản.",
+    "bodyDemo": "Mở ngay bằng mã của bạn · chỉ gửi cho nhóm của bạn",
+    "copy": "Sao chép liên kết",
+    "copied": "Đã sao chép",
+    "share": "Chia sẻ",
+    "shareMessage": "Trang công ty Toffee — hãy mở trên máy tính",
+    "close": "Đóng"
+  },
+  "connect": {
+    "title": "Đăng nhập {{name}} bằng tài khoản Toffee",
+    "about": "{{name}} là dịch vụ đặt vé biểu diễn của Dessert Lab, đội ngũ tạo ra Toffee.",
+    "sharedTitle": "Thông tin cung cấp cho {{name}}",
+    "shared1": "Biệt danh và email",
+    "shared2": "Bạn có đăng ký nghệ sĩ hay không và thời gian đăng ký liên tục (để kiểm tra quyền mua trước)",
+    "notShared": "Không chia sẻ lịch sử thanh toán, tin nhắn và tên thật.",
+    "revokeHint": "Bạn có thể hủy liên kết bất cứ lúc nào tại Hồ sơ > Dịch vụ đã liên kết.",
+    "agree": "Đồng ý và tiếp tục",
+    "cancel": "Hủy",
+    "loginTitle": "Đăng nhập bằng Toffee",
+    "loginBody": "Sau khi đăng nhập Toffee, bạn sẽ quay lại dịch vụ muốn liên kết.",
+    "loginFirst": "Đăng nhập Toffee và tiếp tục",
+    "invalidTitle": "Không thể liên kết",
+    "invalidBody": "Yêu cầu liên kết không hợp lệ. Vui lòng thử lại từ dịch vụ bạn muốn liên kết.",
+    "home": "Về trang chủ Toffee"
+  },
+  "connected": {
+    "title": "Dịch vụ đã liên kết",
+    "hint": "Các dịch vụ của Dessert Lab bạn đã đăng nhập bằng Toffee. Nếu hủy liên kết, dịch vụ đó sẽ không nhận được thông tin đăng ký nữa.",
+    "empty": "Chưa có dịch vụ liên kết",
+    "since": "Liên kết ngày {{date}}",
+    "revoke": "Hủy liên kết",
+    "revokeTitle": "Hủy liên kết {{name}}?",
+    "revokeBody": "Bạn sẽ không dùng được quyền mua trước dành cho người đăng ký Toffee trên {{name}}. Để liên kết lại, hãy đăng nhập {{name}} bằng Toffee.",
+    "loadFailed": "Không tải được dịch vụ đã liên kết",
+    "revokeFailed": "Không thể hủy liên kết. Vui lòng thử lại sau."
   }
 }

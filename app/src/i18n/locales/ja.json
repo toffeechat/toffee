@@ -341,9 +341,12 @@
   },
   "deleteAccount": {
     "title": "退会",
-    "body": "退会するとニックネームや生年月日などの情報が削除され、元に戻せません。\n\n• 購読中のアーティストがいる場合は、先に App Store・Google Play で購読を解約してください。退会してもストアの課金は自動では止まりません。\n• これまでのトークは見られなくなります。残しておきたい写真・音声・動画は事前に保存してください。\n• 送った返信はアーティストに「退会したファン」と表示されます。",
+    "body": "退会するとニックネームや生年月日などの情報が削除され、元に戻せません。\n\n• App Store の購読は先に解約してください。退会しても App Store の課金は自動では止まりません。Google Play の購読は、退会すると次回の課金が自動で停止されます（現在の期間の料金は返金されません）。\n• これまでのトークは見られなくなります。残しておきたい写真・音声・動画は事前に保存してください。\n• 送った返信はアーティストに「退会したファン」と表示されます。",
     "confirm": "退会する",
-    "failed": "退会できませんでした。もう一度お試しください。"
+    "failed": "退会できませんでした。もう一度お試しください。",
+    "storeActiveTitle": "まだ有効な購読があります",
+    "storeActiveBody": "退会しても {{store}} の課金は自動では止まりません。退会する前に購読の管理から解約してください。",
+    "storeActiveAndroid": "退会すると Google Play の次回の課金は自動で停止されます。現在の期間の料金は返金されません。すぐに解約する場合は購読の管理から解約してください。"
   },
   "discover": {
     "tagline": "Closer to what matters.",
@@ -509,7 +512,9 @@
     "demoRole": {
       "agency": "事務所",
       "artist": "アーティスト",
-      "fan": "ファン",
+      "fan": "ファン1",
+      "fan2": "ファン2",
+      "former": "元の事務所",
       "admin": "運営者",
       "email": "メールで"
     },
@@ -823,7 +828,8 @@
   },
   "consoleNav": {
     "dashboard": "ダッシュボード",
-    "artists": "所属アーティスト"
+    "artists": "所属アーティスト",
+    "overview": "概要"
   },
   "consoleAlerts": {
     "anArtist": "所属アーティスト",
@@ -1011,5 +1017,96 @@
   "streak": {
     "yearBadge": "1年+",
     "yearBadgeLabel": "1年以上購読しているファン"
+  },
+  "overview": {
+    "title": "概要",
+    "heroLabel": "今月の事務所精算見込み",
+    "heroSub": "ファン決済 {{gross}} のうち事務所分 {{percent}}%",
+    "heroEmpty": "今月はまだ決済がありません",
+    "toSettlement": "精算を見る",
+    "subscribers": "購読中のファン",
+    "subscribersSub": "直近{{days}}日の推移",
+    "replies": "ファンの返信",
+    "repliesSub": "メッセージ1件あたり返信{{value}}件",
+    "repliesNoMessages": "この期間に送ったメッセージはありません",
+    "countries": "ファンの国",
+    "byArtist": "アーティスト別購読者",
+    "more": "ダッシュボード"
+  },
+  "settlementSummary": {
+    "payoutLabel": "事務所への支払見込み額",
+    "share": "配分 {{percent}}%",
+    "nextShare": "{{month}}から {{percent}}%",
+    "closed": "締め済みの月",
+    "openCurrent": "進行中の月 · 数字は変わり続けます",
+    "openPast": "未締め · 返金があると変わることがあります",
+    "sandbox": "テスト決済を含む",
+    "flowTitle": "ファン決済から事務所分まで",
+    "agencyShort": "事務所分",
+    "agencyShare": "事務所分 {{percent}}%",
+    "byArtist": "アーティスト別支払見込み",
+    "pcNote": "ルーム別の詳細表とCSVはPCで見られます"
+  },
+  "compactDashboard": {
+    "trend": "推移",
+    "trendSubs": "購読",
+    "trendActivity": "メッセージ",
+    "rank": {
+      "subscribers": "購読者",
+      "idle": "長く未送信",
+      "newSubs": "新規購読",
+      "replies": "返信",
+      "cancellations": "解約",
+      "engagement": "反応"
+    }
+  },
+  "demoView": {
+    "hint": "デモのみ — 同じ入場コードですぐ切り替えられます",
+    "asFan": "ファン画面で見る",
+    "asArtist": "アーティスト画面で見る",
+    "bannerFan": "ファン画面で表示中",
+    "bannerArtist": "アーティスト画面で表示中",
+    "back": "事務所に戻る",
+    "failed": "切り替えられませんでした。少し後でもう一度押してください"
+  },
+  "pcContinue": {
+    "open": "PCで続きを見る",
+    "menuHint": "大きな画面で開けるリンクをコピー・送信",
+    "title": "PCなら1画面ですべて見られます",
+    "body": "PCのブラウザでこのアドレスを開き、同じアカウントでログインしてください。",
+    "bodyDemo": "同じ入場コードですぐ開けます · 社内の方にだけ送ってください",
+    "copy": "リンクをコピー",
+    "copied": "コピーしました",
+    "share": "送る",
+    "shareMessage": "Toffee 事務所画面 — PCで開いてください",
+    "close": "閉じる"
+  },
+  "connect": {
+    "title": "Toffeeアカウントで{{name}}にログイン",
+    "about": "{{name}}はToffeeをつくったDessert Labの公演チケットサービスです。",
+    "sharedTitle": "{{name}}に提供する情報",
+    "shared1": "ニックネーム・メールアドレス",
+    "shared2": "アーティストの購読状況と連続購読期間（先行販売の対象確認用）",
+    "notShared": "決済履歴・メッセージ・本名は提供しません。",
+    "revokeHint": "プロフィール ＞ 連携中のサービスからいつでも連携を解除できます。",
+    "agree": "同意して続ける",
+    "cancel": "キャンセル",
+    "loginTitle": "Toffeeでログイン",
+    "loginBody": "Toffeeにログインすると、連携するサービスに戻ります。",
+    "loginFirst": "Toffeeにログインして続ける",
+    "invalidTitle": "連携できません",
+    "invalidBody": "連携リクエストが正しくありません。連携しようとしたサービスからもう一度お試しください。",
+    "home": "Toffeeのホームへ"
+  },
+  "connected": {
+    "title": "連携中のサービス",
+    "hint": "ToffeeアカウントでログインしたDessert Labのサービスです。解除すると、そのサービスは購読情報を受け取れなくなります。",
+    "empty": "連携中のサービスはありません",
+    "since": "{{date}}に連携",
+    "revoke": "連携を解除",
+    "revokeTitle": "{{name}}との連携を解除しますか？",
+    "revokeBody": "{{name}}でToffee購読者向け先行販売を利用できなくなります。再連携するには{{name}}でもう一度Toffeeでログインしてください。",
+    "loadFailed": "連携中のサービスを読み込めませんでした",
+    "revokeFailed": "連携を解除できませんでした。しばらくしてからもう一度お試しください。"
   }
 }

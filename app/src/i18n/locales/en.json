@@ -346,9 +346,12 @@
   },
   "deleteAccount": {
     "title": "Delete account",
-    "body": "Deleting your account removes your information such as nickname and date of birth, and it can't be undone.\n\n• If you have active subscriptions, cancel them in the App Store or Google Play first. Deleting your account does not stop store billing.\n• You won't be able to see your chats again. Save any photos, voice or videos you want to keep beforehand.\n• Replies you sent will be shown to stars as \"Deleted fan\".",
+    "body": "Deleting your account removes your information such as nickname and date of birth, and it can't be undone.\n\n• Cancel App Store subscriptions first — deleting your account does not stop App Store billing. For Google Play subscriptions, the next payment is turned off automatically when you delete your account (the current period is not refunded).\n• You won't be able to see your chats again. Save any photos, voice or videos you want to keep beforehand.\n• Replies you sent will be shown to stars as \"Deleted fan\".",
     "confirm": "Delete",
-    "failed": "Couldn't delete your account. Please try again."
+    "failed": "Couldn't delete your account. Please try again.",
+    "storeActiveTitle": "You still have an active subscription",
+    "storeActiveBody": "Deleting your account does not stop {{store}} billing. Please cancel it in subscription settings before you delete your account.",
+    "storeActiveAndroid": "When you delete your account, the next Google Play payment is turned off automatically. The current period is not refunded — to cancel now, use subscription settings."
   },
   "discover": {
     "tagline": "Closer to what matters.",
@@ -516,7 +519,9 @@
     "demoRole": {
       "agency": "Agency",
       "artist": "Artist",
-      "fan": "Fan",
+      "fan": "Fan 1",
+      "fan2": "Fan 2",
+      "former": "Former agency",
       "admin": "Admin",
       "email": "By email"
     },
@@ -835,7 +840,8 @@
   },
   "consoleNav": {
     "dashboard": "Dashboard",
-    "artists": "Artists"
+    "artists": "Artists",
+    "overview": "Overview"
   },
   "consoleAlerts": {
     "anArtist": "An artist",
@@ -1024,5 +1030,96 @@
   "streak": {
     "yearBadge": "1yr+",
     "yearBadgeLabel": "Subscribed for over a year"
+  },
+  "overview": {
+    "title": "Overview",
+    "heroLabel": "Agency payout this month (est.)",
+    "heroSub": "Agency share {{percent}}% of {{gross}} in fan payments",
+    "heroEmpty": "No payments yet this month",
+    "toSettlement": "View settlement",
+    "subscribers": "Active subscribers",
+    "subscribersSub": "Last {{days}} days",
+    "replies": "Fan replies",
+    "repliesSub": "{{value}} replies per message",
+    "repliesNoMessages": "No messages sent in this period",
+    "countries": "Fan countries",
+    "byArtist": "Subscribers by artist",
+    "more": "Dashboard"
+  },
+  "settlementSummary": {
+    "payoutLabel": "Expected agency payout",
+    "share": "Share {{percent}}%",
+    "nextShare": "{{percent}}% from {{month}}",
+    "closed": "Closed month",
+    "openCurrent": "Current month · figures keep changing",
+    "openPast": "Not closed yet · may change with refunds",
+    "sandbox": "Includes test payments",
+    "flowTitle": "From fan payments to your share",
+    "agencyShort": "Agency share",
+    "agencyShare": "Agency share {{percent}}%",
+    "byArtist": "Payout by artist",
+    "pcNote": "Room-level tables and CSV downloads are on PC"
+  },
+  "compactDashboard": {
+    "trend": "Trend",
+    "trendSubs": "Subscriptions",
+    "trendActivity": "Messages",
+    "rank": {
+      "subscribers": "Subscribers",
+      "idle": "Idle",
+      "newSubs": "New",
+      "replies": "Replies",
+      "cancellations": "Cancelled",
+      "engagement": "Engagement"
+    }
+  },
+  "demoView": {
+    "hint": "Demo only — switch instantly with the same code",
+    "asFan": "See the fan view",
+    "asArtist": "See the artist view",
+    "bannerFan": "Viewing as a fan",
+    "bannerArtist": "Viewing as an artist",
+    "back": "Back to agency",
+    "failed": "Couldn't switch. Tap again in a moment"
+  },
+  "pcContinue": {
+    "open": "Continue on PC",
+    "menuHint": "Copy or send a link to open it on a big screen",
+    "title": "On a PC, everything fits on one screen",
+    "body": "Open this address in a PC browser and sign in with the same account.",
+    "bodyDemo": "Opens right away with your code · please share only with your team",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "share": "Share",
+    "shareMessage": "Toffee agency console — open it on a PC",
+    "close": "Close"
+  },
+  "connect": {
+    "title": "Sign in to {{name}} with Toffee",
+    "about": "{{name}} is a ticketing service by Dessert Lab, the team behind Toffee.",
+    "sharedTitle": "What {{name}} will receive",
+    "shared1": "Nickname and email",
+    "shared2": "Whether you subscribe to an artist and for how long (to check presale eligibility)",
+    "notShared": "Your payments, messages and real name are not shared.",
+    "revokeHint": "You can disconnect any time in Profile > Connected services.",
+    "agree": "Agree and continue",
+    "cancel": "Cancel",
+    "loginTitle": "Sign in with Toffee",
+    "loginBody": "After signing in to Toffee, you'll return to the service you're connecting.",
+    "loginFirst": "Sign in to Toffee and continue",
+    "invalidTitle": "Can't connect",
+    "invalidBody": "This connection request is invalid. Please try again from the service you were connecting.",
+    "home": "Go to Toffee home"
+  },
+  "connected": {
+    "title": "Connected services",
+    "hint": "Dessert Lab services you signed in to with Toffee. If you disconnect, the service no longer receives your subscription info.",
+    "empty": "No connected services",
+    "since": "Connected {{date}}",
+    "revoke": "Disconnect",
+    "revokeTitle": "Disconnect {{name}}?",
+    "revokeBody": "You won't be able to use Toffee subscriber presales on {{name}}. To reconnect, sign in to {{name}} with Toffee again.",
+    "loadFailed": "Couldn't load connected services",
+    "revokeFailed": "Couldn't disconnect. Please try again in a moment."
   }
 }

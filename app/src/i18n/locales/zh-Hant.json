@@ -341,9 +341,12 @@
   },
   "deleteAccount": {
     "title": "刪除帳號",
-    "body": "刪除帳號後，暱稱、出生日期等資料將被刪除且無法復原。\n\n• 如有正在訂閱的藝人，請先在 App Store 或 Google Play 取消訂閱。刪除帳號不會自動停止商店扣款。\n• 將無法再查看先前的聊天。想保留的照片、語音、影片請提前儲存。\n• 你傳送的回覆將向藝人顯示為「已刪除帳號的粉絲」。",
+    "body": "刪除帳號後，暱稱、出生日期等資料將被刪除且無法復原。\n\n• 請先取消 App Store 訂閱，刪除帳號不會自動停止 App Store 扣款。Google Play 訂閱在刪除帳號後會自動關閉下次扣款（目前週期的費用不退還）。\n• 將無法再查看先前的聊天。想保留的照片、語音、影片請提前儲存。\n• 你傳送的回覆將向藝人顯示為「已刪除帳號的粉絲」。",
     "confirm": "刪除",
-    "failed": "刪除失敗，請重試。"
+    "failed": "刪除失敗，請重試。",
+    "storeActiveTitle": "你還有生效中的訂閱",
+    "storeActiveBody": "刪除帳號不會自動停止 {{store}} 扣款。請在刪除帳號前到訂閱管理中取消。",
+    "storeActiveAndroid": "刪除帳號後，Google Play 的下次扣款會自動關閉。目前週期的費用不退還；如需立即取消，請到訂閱管理中操作。"
   },
   "discover": {
     "tagline": "Closer to what matters.",
@@ -509,7 +512,9 @@
     "demoRole": {
       "agency": "經紀公司",
       "artist": "藝人",
-      "fan": "粉絲",
+      "fan": "粉絲 1",
+      "fan2": "粉絲 2",
+      "former": "原經紀公司",
       "admin": "管理員",
       "email": "用信箱"
     },
@@ -823,7 +828,8 @@
   },
   "consoleNav": {
     "dashboard": "數據看板",
-    "artists": "旗下藝人"
+    "artists": "旗下藝人",
+    "overview": "概覽"
   },
   "consoleAlerts": {
     "anArtist": "旗下藝人",
@@ -1011,5 +1017,96 @@
   "streak": {
     "yearBadge": "1年+",
     "yearBadgeLabel": "訂閱超過 1 年的粉絲"
+  },
+  "overview": {
+    "title": "概覽",
+    "heroLabel": "本月經紀公司結算預估",
+    "heroSub": "粉絲付款 {{gross}} 中經紀公司分成 {{percent}}%",
+    "heroEmpty": "本月還沒有付款",
+    "toSettlement": "查看結算",
+    "subscribers": "訂閱中的粉絲",
+    "subscribersSub": "最近{{days}}天走勢",
+    "replies": "粉絲回覆",
+    "repliesSub": "每則訊息 {{value}} 則回覆",
+    "repliesNoMessages": "這段時間沒有傳送訊息",
+    "countries": "粉絲國家",
+    "byArtist": "各藝人訂閱者",
+    "more": "數據看板"
+  },
+  "settlementSummary": {
+    "payoutLabel": "經紀公司預計結算金額",
+    "share": "分成 {{percent}}%",
+    "nextShare": "{{month}}起 {{percent}}%",
+    "closed": "已結帳月份",
+    "openCurrent": "進行中的月份 · 數字會持續變化",
+    "openPast": "尚未結帳 · 如有退款可能變化",
+    "sandbox": "含測試付款",
+    "flowTitle": "從粉絲付款到經紀公司分成",
+    "agencyShort": "經紀公司分成",
+    "agencyShare": "經紀公司分成 {{percent}}%",
+    "byArtist": "各藝人預計結算",
+    "pcNote": "按房間的明細表和CSV下載請在電腦上查看"
+  },
+  "compactDashboard": {
+    "trend": "趨勢",
+    "trendSubs": "訂閱",
+    "trendActivity": "訊息",
+    "rank": {
+      "subscribers": "訂閱者",
+      "idle": "久未傳送",
+      "newSubs": "新訂閱",
+      "replies": "回覆",
+      "cancellations": "取消",
+      "engagement": "互動"
+    }
+  },
+  "demoView": {
+    "hint": "僅限展示 — 用同一個入場碼即可切換",
+    "asFan": "以粉絲視角查看",
+    "asArtist": "以藝人視角查看",
+    "bannerFan": "正在以粉絲視角查看",
+    "bannerArtist": "正在以藝人視角查看",
+    "back": "返回經紀公司",
+    "failed": "切換失敗，請稍後再試"
+  },
+  "pcContinue": {
+    "open": "在電腦上繼續查看",
+    "menuHint": "複製或傳送連結，在大螢幕上開啟",
+    "title": "在電腦上一個畫面就能看完",
+    "body": "在電腦瀏覽器開啟此網址，用同一帳號登入。",
+    "bodyDemo": "用同一個入場碼直接開啟 · 請只傳給你的團隊",
+    "copy": "複製連結",
+    "copied": "已複製",
+    "share": "分享",
+    "shareMessage": "Toffee 經紀公司頁面 — 請在電腦上開啟",
+    "close": "關閉"
+  },
+  "connect": {
+    "title": "使用 Toffee 帳號登入 {{name}}",
+    "about": "{{name}} 是 Toffee 開發團隊 Dessert Lab 的演出票務服務。",
+    "sharedTitle": "將提供給 {{name}} 的資訊",
+    "shared1": "暱稱和電子郵件",
+    "shared2": "是否訂閱藝人及連續訂閱時長（用於確認優先購票資格）",
+    "notShared": "不會提供付款紀錄、訊息和真實姓名。",
+    "revokeHint": "可隨時在 我的 > 已連結的服務 中解除連結。",
+    "agree": "同意並繼續",
+    "cancel": "取消",
+    "loginTitle": "使用 Toffee 登入",
+    "loginBody": "登入 Toffee 後將返回要連結的服務。",
+    "loginFirst": "登入 Toffee 並繼續",
+    "invalidTitle": "無法連結",
+    "invalidBody": "連結請求無效，請從要連結的服務重新嘗試。",
+    "home": "前往 Toffee 首頁"
+  },
+  "connected": {
+    "title": "已連結的服務",
+    "hint": "使用 Toffee 帳號登入的 Dessert Lab 服務。解除後，該服務將無法再取得訂閱資訊。",
+    "empty": "沒有已連結的服務",
+    "since": "{{date}} 連結",
+    "revoke": "解除連結",
+    "revokeTitle": "要解除與 {{name}} 的連結嗎？",
+    "revokeBody": "解除後將無法在 {{name}} 使用 Toffee 訂閱者優先購票。如需重新連結，請在 {{name}} 再次使用 Toffee 登入。",
+    "loadFailed": "無法載入已連結的服務",
+    "revokeFailed": "無法解除連結，請稍後再試。"
   }
 }

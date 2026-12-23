@@ -187,6 +187,15 @@ describe('데모 입장 코드(2026-10-01, 운영자 코드 분리 2026-10-14)',
     await expect(service.devLogin('fan1@toffee.demo', undefined, undefined, ' candy-demo-42 ')).resolves.toEqual({ id: 'u1', role: 'USER', demoCode: 'common' });
   });
 
+  it('입장 코드로는 데모·테스트 주소만 — 남의 실제 이메일로는 로그인도 계정 생성도 안 됨(점검 5차)', async () => {
+    const { service, prisma } = withCode('candy-demo-42');
+    await expect(service.devLogin('someone@gmail.com', undefined, undefined, 'candy-demo-42')).rejects.toThrow();
+    await expect(service.devLogin('real@agency.co.th', undefined, undefined, 'gmm-7k3p', 'code-1')).rejects.toThrow();
+    expect(prisma.user.upsert).not.toHaveBeenCalled();
+    await expect(service.devLogin('e2e-abc@toffee.test', undefined, undefined, 'candy-demo-42')).resolves.toMatchObject({ demoCode: 'common' });
+    await expect(withCode(undefined).service.devLogin('someone@gmail.com')).resolves.toMatchObject({ id: 'u1' });
+  });
+
   it('소속사별 등록 코드(컨트롤러가 찾은 id)면 공용 코드 대신 그 코드로 — 운영자 계정은 등록 코드로도 안 됨', async () => {
     const { service } = withCode('candy-demo-42', 'boss-77');
     await expect(service.devLogin('staff@toffee.demo', undefined, undefined, 'gmm-7k3p', 'code-1')).resolves.toEqual({
@@ -197,6 +206,15 @@ describe('데모 입장 코드(2026-10-01, 운영자 코드 분리 2026-10-14)',
     const admin = withCode('candy-demo-42', 'boss-77', 'ADMIN');
     await expect(admin.service.devLogin('admin@toffee.demo', undefined, undefined, 'gmm-7k3p', 'code-1')).rejects.toThrow();
     expect(admin.prisma.user.upsert).not.toHaveBeenCalled();
+  });
+
+  it('바로 입장 as=fan2·as=former 계정(팬 2·이전 소속사)도 공용 코드·소속사별 코드로 다른 역할과 똑같이 들어감(2026-11-26)', async () => {
+    const { service } = withCode('candy-demo-42', 'boss-77');
+    for (const email of ['fan2@toffee.demo', 'former-staff@toffee.demo']) {
+      await expect(service.devLogin(email, undefined, undefined, 'candy-demo-42')).resolves.toMatchObject({ demoCode: 'common' });
+      await expect(service.devLogin(email, undefined, undefined, 'gmm-7k3p', 'code-1')).resolves.toMatchObject({ demoCode: 'code-1' });
+      await expect(service.devLogin(email, undefined, undefined, 'wrong')).rejects.toThrow();
+    }
   });
 
   it('운영자 계정·운영자 역할 요청은 운영자 코드로만 — 일반 입장 코드로는 안 됨', async () => {
@@ -366,5 +384,30 @@ describe('JWT 수명 읽기', () => {
     expect(jwtLifetimeMs('15m')).toBe(15 * 60_000);
     expect(jwtLifetimeMs(undefined)).toBe(30 * 86_400_000);
     expect(jwtLifetimeMs('soon')).toBe(30 * 86_400_000);
+  });
+});
+
+describe('탈퇴할 때 연결된 서비스도 끊음(점검 6차 S12)', () => {
+  it('partnerLink를 아직 연결 중인 것만 revokedAt + 코드 지우기', async () => {
+    const op = (name: string) => vi.fn((args: unknown) => ({ name, args }));
+    const prisma = {
+      user: { findUniqueOrThrow: vi.fn().mockResolvedValue({ role: 'USER', status: 'ACTIVE', profileImageUrl: null }), update: op('user.update') },
+      subscription: { findMany: vi.fn().mockResolvedValue([]), updateMany: op('subscription.updateMany') },
+      supportAttachment: { findMany: vi.fn().mockResolvedValue([]), deleteMany: op('supportAttachment.deleteMany') },
+      purchase: { updateMany: op('purchase.updateMany') },
+      subscriptionEvent: { createMany: op('subscriptionEvent.createMany') },
+      pushDevice: { deleteMany: op('pushDevice.deleteMany') },
+      parentalConsent: { deleteMany: op('parentalConsent.deleteMany') },
+      authIdentity: { deleteMany: op('authIdentity.deleteMany') },
+      partnerLink: { updateMany: op('partnerLink.updateMany') },
+      $transaction: vi.fn().mockResolvedValue([]),
+    };
+    const service = new AuthService({ get: () => undefined } as unknown as ConfigService, {} as JwtService, prisma as unknown as PrismaService, {} as ModerationService, { deleteQuietly: vi.fn() } as unknown as MediaService);
+    await service.deleteAccount('u1');
+    const ops = prisma.$transaction.mock.calls[0][0] as { name: string; args: { where: unknown; data: Record<string, unknown> } }[];
+    const revoke = ops.find((o) => o.name === 'partnerLink.updateMany');
+    expect(revoke?.args.where).toEqual({ userId: 'u1', revokedAt: null });
+    expect(revoke?.args.data).toMatchObject({ codeHash: null, codeExpiresAt: null });
+    expect(revoke?.args.data.revokedAt).toBeInstanceOf(Date);
   });
 });

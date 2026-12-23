@@ -133,7 +133,7 @@ GitHub 값 넣는 곳: 저장소 `toffeechat/toffee` → Settings → Secrets an
 
 | # | 할 일 | 넣을 곳(Environment `production`) |
 |---|---|---|
-| 1 | Railway 운영 프로젝트·서버 서비스 — GitHub 저장소 연결하되 **자동 배포 끄기**(Settings → Source 브랜치 트리거 해제), Root `/backend`, Config `/backend/railway.json` | — |
+| 1 | Railway 운영 프로젝트·서버 서비스 — GitHub 저장소 연결하되 **자동 배포 끄기**(Settings → Source 브랜치 트리거 해제), Root `/backend`, Config `/backend/railway.json`. Settings → Deploy → **Teardown 켜기·Draining 30초·Overlap 0초**(데모와 같게 — 짧으면 배포 때 보내던 메시지·푸시가 끊김, 2026-11-24 점검 5차 추가) | — |
 | 2 | Railway 운영 프로젝트 → Settings → Tokens → **Project token**(production 환경) | Secret `RAILWAY_TOKEN` |
 | 3 | 서비스 ID·환경 ID 복사(서비스 화면에서 Ctrl/Cmd+K → "Copy Service ID" / "Copy Environment ID") | Variables `RAILWAY_SERVICE_ID`, `RAILWAY_ENVIRONMENT_ID` |
 | 4 | 운영 점검 비밀값(데모와 **다른** 40자) → Railway 운영 서버 변수 `SMOKE_TEST_SECRET` | Secret `PROD_SMOKE_TEST_SECRET` |
@@ -156,10 +156,22 @@ GitHub 값 넣는 곳: 저장소 `toffeechat/toffee` → Settings → Secrets an
 | 2 | **폰 분실 대비** — [`phone-loss-plan.md`](./phone-loss-plan.md) 2번 "지금 준비할 것" 7개(Gmail 백업 코드·패스키, 복구 코드 확인, 운영자 2단계 인증 기기 두 대 등) | **지금** | 2단계 인증·승인·알림·Claude가 전부 폰 한 대 — 출장 중 잃으면 손쓸 방법이 없음. 운영자 2단계 인증은 "다른 운영자가 초기화"라 혼자면 못 풂 |
 | 3 | **Claude·GitHub 장애 때 폰만으로 비상 조치** — 같은 문서 4번(Railway Redeploy·Cloudflare Rollback·점검 모드) | 운영 전 | 배포 체계가 Claude·GitHub에 기대고 있어서 둘이 장애일 때 서비스 장애가 겹치면 막힘 |
 | 4 | **출장 리허설** — 하루 폰(+노트북)만 들고 데모를 일부러 고장 내고 알림 받기 → Claude로 고치기·되돌리기 → C3 비상 조치 → 운영 승인 흐름까지 | 12~1월(운영 만든 뒤) | 런북 12번은 PC 앞 기준 — 실제 출장 조건에서만 보이는 구멍 찾기 |
-| 5 | **만료일 달력** — 도메인(2027-10)·애플 멤버십(2027-08)·Expo·Sentry 토큰(만들 때 정한 기간)·결제 카드 유효기간을 사업화 장부 `renews`에 채우고 한 달 전 알림 | 11월 | 만료되면 배포·로그인·결제가 조용히 고장 남 |
+| 5 | **만료일 달력** — ✅ 2026-11-24 사업화 장부 "만료일" 탭(정기 결제 `renews` + `expiries` 컬렉션: 카드·Expo·Sentry·Resend 토큰), 월요일 주간 브리핑이 30일 안 만료를 알림. 👤 남은 일: 카드 유효기간·토큰 만료일을 탭에서 직접 넣기(값은 사용자만 볼 수 있음) | 11월 | 만료되면 배포·로그인·결제가 조용히 고장 남 |
 | 6 | **무료 한도 확인** — Sentry 월 오류 5천 건, GitHub Actions 월 2천 분, UptimeRobot 무료 플랜 상업적 사용 조건 | 출시 첫 달 | 넘치면 오류 기록이 끊기거나 배포가 멈춤 → 첫 달 사용량 보고 유료 여부 결정 |
 
 - 안 하기로 한 것: 운영과 같은 데이터로 마이그레이션을 미리 시험하는 별도 환경 — 1인 초기 규모엔 과함("추가 먼저" 규칙 + 배포 전 백업으로 충분).
+
+## 검볼 연동 — 토피 쪽 설정 (2026-10-28, 2026-11-25 main 반영 — 검볼을 데모에 올릴 때)
+
+토피 서버 환경 변수(Railway `toffee-demo`, 나중에 운영) — 셋 다 비어 있으면 "토피로 로그인"이 꺼져 있음(지금 상태, 서버는 그대로 켜짐). 일부만 넣으면 켤 때 경고 로그만 남음.
+👤 할 일: 검볼 데모 서버를 만들 때 아래 셋을 `toffee-demo` Railway 변수에 넣고, 같은 값을 검볼 서버(`TOFFEE_CLIENT_ID`·`TOFFEE_CLIENT_SECRET`, `TOFFEE_API_URL`=토피 데모 API 주소, `TOFFEE_WEB_URL`=토피 데모 웹 주소, `TOFFEE_PROVIDER=oauth`)에 맞춰 넣기. 값은 이 문서에 적지 않음.
+
+| 값 | 내용 |
+|---|---|
+| `GUMBALL_OAUTH_CLIENT_ID` | 검볼에 주는 이름표(예: `gumball-demo`) — 비밀 아님 |
+| `GUMBALL_OAUTH_CLIENT_SECRET` | 32자 이상 무작위 값. **검볼 서버의 `TOFFEE_CLIENT_SECRET`과 같은 값** — 저장소·대화에 적지 말고 두 Railway 화면에만 |
+| `GUMBALL_OAUTH_REDIRECT_URIS` | 검볼이 돌아올 주소를 쉼표로, 글자 하나까지 같아야 함. 검볼 데모: `https://gumball-demo.toffeechat.app/auth/toffee,gumball-dev://auth/toffee`(운영은 검볼 운영 웹 주소 + `gumball://auth/toffee`) |
+| `PARTNER_RATE_LIMIT_TOKEN` / `_SUBSCRIPTIONS` / `_REVOKE` | **넣지 않아도 됨**(2026-12-02). 비밀값이 맞는 검볼 요청의 1분 한도 — 기본 600 / 6,000 / 600. 선예매 때 429가 나면 숫자만 올리고 다시 배포 |
 
 ## 3. 사업·법무
 

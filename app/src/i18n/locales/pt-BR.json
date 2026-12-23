@@ -355,9 +355,12 @@
   },
   "deleteAccount": {
     "title": "Excluir conta",
-    "body": "Ao excluir sua conta, suas informações, como apelido e data de nascimento, são apagadas, e isso não pode ser desfeito.\n\n• Se você tiver assinaturas ativas, cancele-as primeiro na App Store ou no Google Play. Excluir a conta não interrompe as cobranças da loja.\n• Você não poderá ver suas conversas de novo. Salve antes as fotos, áudios ou vídeos que quiser guardar.\n• As respostas que você enviou aparecerão para os artistas como \"Fã excluído\".",
+    "body": "Ao excluir sua conta, suas informações, como apelido e data de nascimento, são apagadas, e isso não pode ser desfeito.\n\n• Cancele primeiro as assinaturas da App Store — excluir a conta não interrompe as cobranças da App Store. No Google Play, o próximo pagamento é desativado automaticamente ao excluir a conta (o período atual não é reembolsado).\n• Você não poderá ver suas conversas de novo. Salve antes as fotos, áudios ou vídeos que quiser guardar.\n• As respostas que você enviou aparecerão para os artistas como \"Fã excluído\".",
     "confirm": "Excluir",
-    "failed": "Não foi possível excluir sua conta. Tente novamente."
+    "failed": "Não foi possível excluir sua conta. Tente novamente.",
+    "storeActiveTitle": "Você ainda tem uma assinatura ativa",
+    "storeActiveBody": "Excluir a conta não interrompe as cobranças da {{store}}. Cancele no gerenciamento de assinaturas antes de excluir a conta.",
+    "storeActiveAndroid": "Ao excluir a conta, o próximo pagamento do Google Play é desativado automaticamente. O período atual não é reembolsado; para cancelar agora, use o gerenciamento de assinaturas."
   },
   "discover": {
     "tagline": "Mais perto do que importa.",
@@ -528,7 +531,9 @@
     "demoRole": {
       "agency": "Agência",
       "artist": "Artista",
-      "fan": "Fã",
+      "fan": "Fã 1",
+      "fan2": "Fã 2",
+      "former": "Agência anterior",
       "admin": "Admin",
       "email": "Por e-mail"
     },
@@ -852,7 +857,8 @@
   },
   "consoleNav": {
     "dashboard": "Painel",
-    "artists": "Artistas"
+    "artists": "Artistas",
+    "overview": "Resumo"
   },
   "consoleAlerts": {
     "anArtist": "Um artista",
@@ -1042,5 +1048,96 @@
   "streak": {
     "yearBadge": "1 ano+",
     "yearBadgeLabel": "Assinante há mais de um ano"
+  },
+  "overview": {
+    "title": "Resumo",
+    "heroLabel": "Acerto estimado da agência neste mês",
+    "heroSub": "{{percent}}% para a agência de {{gross}} em pagamentos de fãs",
+    "heroEmpty": "Ainda não há pagamentos neste mês",
+    "toSettlement": "Ver acerto",
+    "subscribers": "Assinantes ativos",
+    "subscribersSub": "Últimos {{days}} dias",
+    "replies": "Respostas de fãs",
+    "repliesSub": "{{value}} respostas por mensagem",
+    "repliesNoMessages": "Nenhuma mensagem enviada neste período",
+    "countries": "Países dos fãs",
+    "byArtist": "Assinantes por artista",
+    "more": "Painel"
+  },
+  "settlementSummary": {
+    "payoutLabel": "Pagamento estimado à agência",
+    "share": "Repasse {{percent}}%",
+    "nextShare": "{{percent}}% a partir de {{month}}",
+    "closed": "Mês fechado",
+    "openCurrent": "Mês em andamento · os números ainda mudam",
+    "openPast": "Ainda não fechado · pode mudar com reembolsos",
+    "sandbox": "Inclui pagamentos de teste",
+    "flowTitle": "Dos pagamentos dos fãs à sua parte",
+    "agencyShort": "Parte da agência",
+    "agencyShare": "Parte da agência {{percent}}%",
+    "byArtist": "Pagamento por artista",
+    "pcNote": "Tabelas por sala e download CSV estão no computador"
+  },
+  "compactDashboard": {
+    "trend": "Tendência",
+    "trendSubs": "Assinaturas",
+    "trendActivity": "Mensagens",
+    "rank": {
+      "subscribers": "Assinantes",
+      "idle": "Sem enviar",
+      "newSubs": "Novas",
+      "replies": "Respostas",
+      "cancellations": "Cancelamentos",
+      "engagement": "Engajamento"
+    }
+  },
+  "demoView": {
+    "hint": "Só na demo: troque na hora com o mesmo código",
+    "asFan": "Ver como fã",
+    "asArtist": "Ver como artista",
+    "bannerFan": "Vendo como fã",
+    "bannerArtist": "Vendo como artista",
+    "back": "Voltar à agência",
+    "failed": "Não foi possível trocar. Tente de novo em instantes"
+  },
+  "pcContinue": {
+    "open": "Continuar no computador",
+    "menuHint": "Copie ou envie um link para abrir em tela grande",
+    "title": "No computador, tudo cabe em uma tela",
+    "body": "Abra este endereço no navegador do computador e entre com a mesma conta.",
+    "bodyDemo": "Abre na hora com o seu código · compartilhe só com sua equipe",
+    "copy": "Copiar link",
+    "copied": "Copiado",
+    "share": "Compartilhar",
+    "shareMessage": "Painel da agência Toffee — abra no computador",
+    "close": "Fechar"
+  },
+  "connect": {
+    "title": "Entrar no {{name}} com sua conta Toffee",
+    "about": "{{name}} é o serviço de ingressos da Dessert Lab, a equipe por trás do Toffee.",
+    "sharedTitle": "O que o {{name}} vai receber",
+    "shared1": "Apelido e e-mail",
+    "shared2": "Se você assina um artista e há quanto tempo (para verificar acesso à pré-venda)",
+    "notShared": "Seus pagamentos, mensagens e nome real não são compartilhados.",
+    "revokeHint": "Você pode desconectar quando quiser em Perfil > Serviços conectados.",
+    "agree": "Concordar e continuar",
+    "cancel": "Cancelar",
+    "loginTitle": "Entrar com Toffee",
+    "loginBody": "Depois de entrar no Toffee, você volta ao serviço que está conectando.",
+    "loginFirst": "Entrar no Toffee e continuar",
+    "invalidTitle": "Não foi possível conectar",
+    "invalidBody": "A solicitação de conexão é inválida. Tente novamente pelo serviço que você queria conectar.",
+    "home": "Ir para o início do Toffee"
+  },
+  "connected": {
+    "title": "Serviços conectados",
+    "hint": "Serviços da Dessert Lab em que você entrou com o Toffee. Ao desconectar, o serviço deixa de receber suas informações de assinatura.",
+    "empty": "Nenhum serviço conectado",
+    "since": "Conectado em {{date}}",
+    "revoke": "Desconectar",
+    "revokeTitle": "Desconectar {{name}}?",
+    "revokeBody": "Você não poderá usar as pré-vendas para assinantes do Toffee no {{name}}. Para reconectar, entre no {{name}} com o Toffee de novo.",
+    "loadFailed": "Não foi possível carregar os serviços conectados",
+    "revokeFailed": "Não foi possível desconectar. Tente novamente em instantes."
   }
 }

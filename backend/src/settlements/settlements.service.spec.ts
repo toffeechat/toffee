@@ -347,6 +347,22 @@ describe('배분율 이력(2026-10-27)', () => {
     expect((await t.service.report('2028-01')).totals).toMatchObject({ grossCents: 0, refundedCents: 10000 });
   });
 
+  it('갈아타기 이월 줄도 원래 결제 달(70%) 비율 — 차감과 이월이 정확히 맞아 소속사 몫이 줄지 않음, 이월의 이월도 처음 결제까지(점검 5차)', async () => {
+    const t = setup(
+      [
+        { id: 'c1', chargedAt: at('2028-01-20T00:00:00Z'), createdAt: at('2028-01-20T00:00:00Z'), refundedAt: null, amountCents: 10000 },
+        { id: 'cr', chargedAt: at('2028-02-05T00:00:00Z'), createdAt: at('2028-02-05T00:00:00Z'), refundedAt: null, amountCents: -5000, kind: 'SWITCH_CREDIT', switchOfChargeId: 'c1' },
+        { id: 'cc', chargedAt: at('2028-02-05T00:00:00Z'), createdAt: at('2028-02-05T00:00:00Z'), refundedAt: null, amountCents: 5000, kind: 'SWITCH_CARRY', switchOfChargeId: 'c1' },
+        { id: 'cr2', chargedAt: at('2028-02-15T00:00:00Z'), createdAt: at('2028-02-15T00:00:00Z'), refundedAt: null, amountCents: -3000, kind: 'SWITCH_CREDIT', switchOfChargeId: 'cc' },
+        { id: 'cc2', chargedAt: at('2028-02-15T00:00:00Z'), createdAt: at('2028-02-15T00:00:00Z'), refundedAt: null, amountCents: 3000, kind: 'SWITCH_CARRY', switchOfChargeId: 'cc' },
+      ],
+      founding,
+    );
+    const february = await t.service.report('2028-02');
+    // 예전엔 차감 -5,000은 70%(-2,975), 이월 +5,000은 60%(+2,550)라 -425가 남았음
+    expect(february.agencies[0]).toMatchObject({ grossCents: 0, payoutCents: 0 });
+  });
+
   it('비율이 하나뿐이면 이력이 있든 없든(옛 revenueSharePercent) 결과가 같음', async () => {
     const charges = (): Charge[] => [
       { id: 'c1', chargedAt: at('2026-09-10T00:00:00Z'), createdAt: at('2026-09-10T00:00:00Z'), refundedAt: null, amountCents: 12901 },
@@ -377,5 +393,24 @@ describe('배분율 이력(2026-10-27)', () => {
     // 2월 표의 음수(1,000@60% - 10,000@70% → 510 - 5,950)가 비율별로 넘어옴 — 표시 비율은 3월(60%)
     expect((await t.service.report('2028-02')).totals.payoutCents).toBe(-5440);
     expect(march.agencies[0]).toMatchObject({ sharePercent: 60, sharePercentsUsed: [70, 60], carriedCents: -9000, payoutCents: -5440 });
+  });
+});
+
+describe('다음 배분율 안내(2026-11-24)', () => {
+  const founding = [
+    { agencyId: 'ag', fromMonth: '2027-02', percent: 70 },
+    { agencyId: 'ag', fromMonth: '2028-02', percent: null },
+  ];
+  const charge = (iso: string): Charge => ({ id: 'c1', chargedAt: at(iso), createdAt: at(iso), refundedAt: null, amountCents: 10000 });
+
+  it('70% 달이면 "2028-02부터 60%(기본값)"을 같이 줌', async () => {
+    const t = setup([charge('2027-05-10T00:00:00Z')], founding);
+    const report = await t.service.report('2027-05');
+    expect(report.agencies[0]).toMatchObject({ sharePercent: 70, nextShare: { fromMonth: '2028-02', percent: 60 } });
+  });
+
+  it('바뀐 뒤 달이나 이력이 없으면 nextShare 없음', async () => {
+    expect((await setup([charge('2028-03-10T00:00:00Z')], founding).service.report('2028-03')).agencies[0]).not.toHaveProperty('nextShare');
+    expect((await setup([charge('2028-03-10T00:00:00Z')], []).service.report('2028-03')).agencies[0]).not.toHaveProperty('nextShare');
   });
 });

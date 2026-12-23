@@ -149,6 +149,13 @@ Supabase Storage 같은 실제 파일 저장소 자체가 코드에 연동돼 �
   BANNED가 아니면 `AuthIdentity` 삭제(같은 소셜로 새 가입 가능), BANNED면 남겨서 재가입 차단. JWT 검증에서
   `deletedAt`이면 401("탈퇴한 계정"). 팬 답장 목록·인용에서 탈퇴한 팬은 `fanUser: null`/가림. 운영자 회원 목록에 탈퇴 표시,
   탈퇴 계정 역할 변경 불가.
+- 탈퇴와 스토어 구독(2026-11-24): 앱 `(tabs)/mypage.tsx`가 `willRenew` 스토어 구독(`renewingStores`)이 있으면 탈퇴 버튼 위에 안내 상자(IOS면 해지 안내,
+  ANDROID만이면 자동 해지 안내, 스토어 링크는 `deviceStore`와 같을 때만). 서버 `StoreRenewalService.stopDeletedUserRenewals`(매시간 `run()` 안) —
+  `user.deletedAt != null`인 ANDROID `willRenew` 구매를 활동 종료 해지와 같은 `cancelRenewal`로(먼저 `willRenew=false` 표시한 쪽만 구글 cancel, 실패하면 되돌림).
+  애플 갱신 알림은 `SubscriptionsService`의 알림 처리에서 `user.deletedAt`이면 `ledger.record`만 하고 방은 안 열고 `alerts.notify('REFUND', …)`, 구글 첫 결제
+  acknowledge 안 함(3일 뒤 스토어 자동 환불).
+- 탈퇴와 연결된 서비스(2026-12-01 점검 6차): `deleteAccount` 트랜잭션에 `partnerLink.updateMany({ userId, revokedAt: null } → revokedAt·code* null)`.
+  끊긴 sub로 `partners/subscriptions`를 부르면 404 `LINK_REVOKED`. 검볼에 탈퇴를 밀어 알리는 웹훅은 아직 없음(검볼 열기 전 결정).
 - 문의하기: 앱 `EXPO_PUBLIC_SUPPORT_EMAIL`(없으면 "준비 중"), `lib/support.ts`가 회원번호·앱 버전을 본문에 넣어 mailto.
 - 시드 데모 계정은 동의 완료 상태로 생성(`AGREED`).
 - 마이페이지를 ScrollView로 바꿈(항목이 늘어서 작은 화면에서 잘림 방지).
@@ -1356,6 +1363,11 @@ idToken aud로 채널 선택). 카카오는 `KAKAO_APP_ID`가 있으면 `/v1/use
   지움 — AuthGate가 `/login`으로 replace하면서 검색어가 사라지기 전에 잡으려고 `_layout.tsx`에서 import. 파라미터 이름이 `code`가 아닌 건
   `/oauth/<회사>?code=` 복귀와 안 겹치게. 로그인 화면이 `takeDemoLink()`로 한 번만 소비해 자동 dev-login, 이미 토큰이 있으면
   `_layout`의 `useDemoLinkSwitch`가 먼저 `logout()`. 코드·마지막 역할은 `preference-storage`(`toffee_demo_code`/`toffee_demo_role`, 운영자는 저장 안 함).
+  2026-11-26: 역할 → 이메일 표를 `app/src/utils/demo-roles.ts`(순수 함수, `demo-roles.test.ts`)로 옮기고 주소 전용 역할 `fan2`(`fan2@`)·`former`
+  (`former-staff@toffee.demo`, AGENCY_STAFF)를 추가. 로그인 칸 버튼은 `visibleDemoRoles({ showAdmin })` — `DEMO_ROLES` 순서대로 전부, 운영자만 조건부
+  (처음엔 fan2·former를 주소 전용으로 숨겼다가 같은 날 사용자 결정으로 다 보이게). 서버는 손대지 않음: `AuthService.devLogin`이 공용 코드·소속사별 코드 모두 `@toffee.demo`면 받고(11-24 점검 규칙),
+  `as=fan1`은 `parseDemoRole`이 `fan`으로 바꿈(버튼 라벨 `welcome.demoRole.fan` = "팬 1").
+  접속 기록 역할은 계정 role로 나눠 `former`는 agency, `fan2`는 fan으로 잡힘.
 
 
 ## 채팅방 묶음 기준·헤더·대화방 프로필 카드 (2026-10-02)
@@ -2116,3 +2128,78 @@ idToken aud로 채널 선택). 카카오는 `KAKAO_APP_ID`가 있으면 `/v1/use
   다시 실행해도 같은 태그가 겹치지 않음. 대표 이미지 `app/public/og-image.png`(public → dist 복사), 절대 주소는 `EXPO_PUBLIC_WEB_URL` 또는 `https://demo.toffeechat.app`.
 - 화면별 다른 카드(예: 아티스트 페이지마다 다른 이미지)가 필요해지면 정적 태그로는 안 됨 — Cloudflare Pages Functions로 봇 요청에만 HTML을 바꾸는 방식을 검토.
 
+## 소속사 폰 화면 개선 (2026-11-24)
+
+- 라우트: `app/console/(tabs)/index.tsx`는 `useWideLayout()`이면 `AgencyDashboardScreen`(PC 첫 화면 그대로), 아니면 `ConsoleOverview`
+  (`components/console-overview.tsx`). 대시보드는 `(tabs)/dashboard.tsx`(PC에서 열면 `/console`로 Redirect), 정산 요약 탭 `(tabs)/earnings.tsx`
+  (PC면 `/console/settlements`로), 스택 `console/settlements.tsx`는 좁으면 `/console/earnings`로. 설정 탭은 `href: null` + `headerRight` 톱니
+  (`components/console-header-actions.tsx`). `wide-shell.tsx` `activeConsoleItem`에 dashboard·earnings 추가.
+- 대시보드 압축: 측정 폭 < 700이면 `components/console-compact.tsx`(`CompactKpis`·`TrendSwitcher`·`RankSwitcher`·`AudienceCompact`). `KpiCard`에 `large`.
+  `TrendChart` 날짜 눈금: 마지막 날짜가 오른쪽 끝에 맞춰 20px 밀리므로 앞 눈금과 64px 이상 떨어진 것만(예전 44 — 폰에서 겹침).
+- 작은 그래프 `components/console-mini-charts.tsx`: `Donut`, `AreaLine`(구독 중 흐름 = 오늘 구독 수에서 날마다 new − cancel을 거꾸로 뺌), `GroupedBars`, `FlowBars`, `PageDots`.
+- 정산 요약 `components/settlement-summary.tsx` — `useSettlement(month, { anyPlatform: true })`(표는 여전히 웹 전용 `enabled`). 응답 `agencies[].nextShare`
+  (`share-rates.ts` `nextShareChange`: 이 달 이후 이력 중 이 달 비율과 다른 첫 줄, `percent null` = 기본값) — 선택 필드라 옛 앱 호환.
+- 데모 역할 보기 `lib/demo-switch.ts`: 저장된 입장 코드로 `POST /auth/dev-login`(팬·아티스트 데모 이메일) → `queryClient.clear()` → `login()`.
+  "바꿔 보는 중"(`toffee_demo_view_as`)은 preference-storage + `useSyncExternalStore`, 로그인 화면에서 직접 들어오면 `clearDemoViewAs()`.
+  띠 `components/demo-view-frame.tsx`는 `_layout.tsx` Stack을 감싸고 아래 화면엔 `SafeAreaInsetsContext`로 top 0을 넘김. 데모 판단 `useIsDemoAccount()`
+  = `SHOW_DEV_LOGIN && me.email`이 `@toffee.demo`. 접속 기록의 역할 수는 서버가 로그인 사용자 역할로 세므로 따로 손대지 않음.
+- PC로 이어 보기 `components/pc-continue-sheet.tsx`: 데모면 `${웹}/?demo=코드&as=agency&lang=…`, 아니면 웹 주소만. `expo-clipboard` 복사, 공유는 앱 `Share`·웹 `navigator.share`(없으면 버튼 숨김).
+- 데모 시드: `demo-seed.ts`에서 데모 소속사 `AgencyShareRate` 70%(오늘 기준 3달 전 달부터)·60%(그 12개월 뒤). 새벽 초기화마다 다시 계산.
+
+
+## 2026-11-24 점검 5차에서 바뀐 구현 규칙
+
+- **정산 배분율 달**: `SWITCH_CREDIT`과 `SWITCH_CARRY` 줄 모두 `switchOfChargeId`를 따라 원래 결제 달의 배분율을 씀. 가리키는 결제가 다시
+  `SWITCH_CARRY`면 이월이 아닌 결제가 나올 때까지(최대 10단계) 거슬러 올라감(`settlements.service.ts` `rateMonthOf`).
+- **dev-login**: `DEV_LOGIN_CODE`가 있는 서버에서 운영자 코드가 아닌 로그인은 `DEMO_LOGIN_DOMAINS`(`@toffee.demo`, `@toffee.test`)만.
+- **스토어 PAID 알림 + 탈퇴 계정**: 결제 기록(`ledger.record`)만 하고 `upsertStorePurchase`·acknowledge는 안 함, `AdminAlertService` REFUND 알림.
+- **예약 작업 실패**: `@Cron` 안에서 잡아 넘기는 오류는 Sentry Nest 연동이 못 봄 → catch에서 `captureException(error, { tags: { job } })`.
+  밖으로 던지는 오류는 연동이 잡음.
+- **소속사 이동**: `assignActor` 트랜잭션 첫 줄에서 `SELECT … FROM "Actor" … FOR UPDATE`(같은 배우 동시 변경 직렬화, 스키마 변경 없음).
+- **앱 토큰 갱신**: 모듈 변수(`lastTokenRefreshAt`)가 웹 새로 고침마다 0이 되므로 JWT `iat`가 12시간 안이면 건너뜀(기기 시계가 5분 넘게
+  늦어 iat가 미래면 무시하고 갱신).
+- **데모 역할 바꾸기**: `login()` 성공 → `queryClient.clear()`·`resetSessionState()` → viewAs 저장 → 앞 토큰으로 `/auth/logout`(기다리지 않음).
+  viewAs는 `onSessionReset`에도 등록(로그아웃 때 지움, 역할 바꾸기 중엔 건너뜀).
+- **요청 제한 저장소**(같은 날 이어서): `ThrottlerModule.forRootAsync`가 `ThrottlerStoreModule`의 `PrismaThrottlerStorage`를 씀. 키는 throttler가 만든
+  해시 그대로 `RateLimitHit.key`, 고정 창(ttl) 카운트 + `blockedUntil`. 요청마다 쿼리 1~2개가 늘어남(한도 넘을 때만 2개). `@Cron`은 `common/lifecycle/cron.js`.
+- **의존성 overrides**: backend `effect`(Prisma CLI 고정 3.20.0 취약), `rimraf`·`uuid`(firebase-admin → google-gax·gaxios). app `shell-quote`·`node-forge`·`re2js`·
+  `source-map-js`·`@grpc/grpc-js`·`decode-uri-component@0.5.0`. 상위 패키지가 고치면 지울 것(월간 점검 때 `npm ls`로 확인).
+- **Firebase 시작(2026-12-11)**: SDK 58 AppDelegate엔 RNFB 플러그인이 `FirebaseApp.configure()`를 못 넣음 → `plugins/with-firebase-configure.js`가 넣음(빠지면 앱 시작 즉시 종료). RNFB가 SDK 58을 지원하면 되돌릴 것.
+- **Expo SDK 58(같은 날)**: iOS는 SceneDelegate 구조 — 소셜 로그인 콜백은 `plugins/with-social-login-urls.js`가 AppDelegate `application(_:open:options:)`에 넣음
+  (LINE 라이브러리 플러그인 대신, Kakao·Naver 플러그인의 AppDelegate 수정은 실패해도 우리 것이 대신). 새 네이티브 플러그인을 넣으면 preview env로
+  복사본 `expo prebuild --clean`을 돌려 AppDelegate를 눈으로 확인할 것. 잠금 파일을 처음부터 다시 만들 땐 npm 11로 만들고 npm 10 `npm install`로 맞춘 뒤 `npm ci` 확인.
+
+## 디저트랩 서비스 연결 — 검볼 "토피로 로그인" (2026-10-28)
+
+- 모듈 `src/partners/` — `partner-clients.ts`(환경 변수 `<PARTNER>_OAUTH_CLIENT_ID/SECRET/REDIRECT_URIS`, 비밀값은 sha256 후 timingSafeEqual, 돌아갈 주소는 정확히 일치),
+  `partner-subscriptions.ts`(순수 함수 `fullMonthsBetween`·`summarize`), `partners.service.ts`, `partners.controller.ts`.
+- 표 `PartnerLink(userId, partner, sub unique, consentedAt, revokedAt, lastUsedAt, codeHash unique, codeExpiresAt, codeChallenge, codeRedirectUri)`, `@@unique([userId, partner])`.
+- API: (로그인) `GET partners/:clientId/preview?redirectUri=`, `POST partners/authorize {clientId, redirectUri, state, codeChallenge}` → `{redirectTo}`(코드 60초, 해시만 저장),
+  `GET me/partner-links`, `DELETE me/partner-links/:partner` / (서비스 서버, @Public + 본문의 clientId·clientSecret) `POST partners/token {code, codeVerifier, redirectUri}` → `{sub, nickname, email, emailVerified, locale}`(emailVerified는 아래 2026-11-25)
+  (코드는 맞든 틀리든 한 번 보면 지움, 비밀값이 틀리면 코드는 그대로), `POST partners/subscriptions {sub, artistIds≤20}` → `{artists: {[id]: summary}}`(끊겼으면 404 `LINK_REVOKED`, 정지·차단 계정은 전부 inactive),
+  `POST partners/revoke {sub}`.
+- 코드 교환은 `updateMany({ id, codeHash })` count 1일 때만 통과(2026-12-01 점검 6차 — 읽고 지우는 사이 조건이 없어 동시에 두 번 교환하면 둘 다 성공했음).
+  탈퇴(`deleteAccount`)하면 그 회원의 연결을 모두 revoke.
+- 구독 요약: 방 = 아티스트 개인방 + `CoupleMember.memberId = 아티스트`인 커플방, 열린 `Subscription`(cancelledAt null)의 가장 이른 `streakStartedAt` 기준 꽉 찬 개월(2026-11-25부터 — 만료 뒤 24시간 안 재구독은 이어짐, 그 뒤 재구독은 0부터).
+- **2026-11-25 main 반영 때 바꾼 것**: 마이그레이션 폴더를 `20261125120000_partner_links`로(최신 `20261124120000_rate_limit_hits` 뒤 — 10-28 날짜 그대로면 이미 적용된 10-29·11-24보다 앞 순서가 됨).
+  `token` 응답에 `emailVerified`(검볼 보안 점검 요청 — 검볼은 true일 때만 같은 이메일 계정과 자동 연결): `emailVerified(email, _count.authIdentities)` = 이메일이 있고 `AuthIdentity`가 1개 이상.
+  `findOrCreateUser`는 제공자가 확인한 이메일만 `User.email`에 저장하므로(네이버·LINE은 저장 안 함) 소셜 연결이 있으면 확인된 이메일, dev-login·시드·스모크 계정은 false.
+  서버 간 오류 코드 `PARTNER_INVALID_CLIENT`(401)·`PARTNER_INVALID_GRANT`(400)·`LINK_REVOKED`(404)를 `ERROR_MESSAGES`에 등록 — 예전 `{ code: 'LINK_REVOKED' }`는 표에 없어서
+  `LocalizedExceptionFilter`가 `NOT_FOUND`로 바꿔 버려 검볼이 연결 끊김을 알아채지 못했음(검볼 `ToffeeClient`는 404 + `LINK_REVOKED`만 봄).
+  `checkEnv`: `GUMBALL_OAUTH_*` 셋 다 비면 아무 말 없음(꺼짐), 일부만·비밀값 32자 미만·주소 형식 아님은 경고만(운영에서도 오류로 멈추지 않음).
+- 앱: `app/connect/[clientId].tsx`(파라미터 redirect_uri·state·code_challenge·code_challenge_method=S256), `lib/partner-connect.ts`(로그인 전 주소 기억), AuthGate가 `connect`를 로그인 전 허용 +
+  온보딩 끝난 뒤 기억한 주소로, `app/settings/connected.tsx`. 오류 코드 `PARTNER_INVALID_REQUEST`(9개 언어).
+- 검볼 쪽 구현은 `toffeechat/gumball` `backend/src/toffee/*`·`auth/toffee-auth.controller.ts`(구독 요약을 Redis에 60초만, DB엔 sub만).
+
+## 2026-12-01 점검 6차에서 바뀐 구현 규칙
+
+- **운영자 소속사 목록 배분율**: `AdminAgenciesService.toResponse`가 사본 `Agency.revenueSharePercent` 대신 `currentPercents(ids)`(이번 달 이하
+  `AgencyShareRate` 중 가장 늦은 줄, percent null = 기본값)를 씀. 이력이 없는 소속사만 사본. 사본은 이력을 고칠 때만 `syncCurrentShare`로 맞춰져서
+  시드로 넣은 이력·달이 넘어가 시작된 예약 줄(창립 파트너 13개월째)을 반영하지 못했음. 정산 계산은 원래 이력 기준(`shareRateAt`).
+- **탈퇴 → 연결된 서비스 끊기**, **파트너 코드 교환 1회 보장**: 위 "약관 동의·회원 탈퇴"·"검볼" 절.
+- **서비스 서버 API 요청 제한(Q3, 12-02 사용자 결정 "10배로")**: `partners/partner-throttle.ts` `PartnerThrottle(name, partnerDefault, ipLimit)` — 라우트 단위
+  `@Throttle`의 `limit`(함수)·`getTracker`로, 본문 `clientId`·`clientSecret`이 `authenticateClient`를 통과하면 tracker `partner:<이름>`·한도
+  `PARTNER_RATE_LIMIT_<name>`(기본 token 600·subscriptions 6,000·revoke 600/분), 실패하면 `req.ip`·예전 한도(60·600·60). 저장소는 전역 `PrismaThrottlerStorage` 그대로.
+  로컬 실서버로 확인: 틀린 비밀값 70번 → 60번 401 뒤 429, 같은 IP에서 맞는 비밀값 70번 → 429 없음.
+- **데모 시드 오늘 결제(S14)**: `demo-seed.ts`가 fan3·fan4의 누가(Nougat) 구매를 시드 직전(오늘 0시 태국 이후로 고정)에 시작 → `fillMissing`이 이번 달 결제 2건을 만듦.
+- **연결된 서비스 화면(A9)**: `settings/connected.tsx` `isPending` 스피너, `isError && !data`면 `EmptyState` + [다시 시도], 끊기 실패는 `showToast(connected.revokeFailed)`.

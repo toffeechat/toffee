@@ -341,9 +341,12 @@
   },
   "deleteAccount": {
     "title": "注销账号",
-    "body": "注销后，昵称、出生日期等信息将被删除且无法恢复。\n\n• 如有正在订阅的艺人，请先在 App Store 或 Google Play 取消订阅。注销账号不会自动停止商店扣费。\n• 将无法再查看之前的聊天。想保留的照片、语音、视频请提前保存。\n• 你发送的回复将向艺人显示为“已注销的粉丝”。",
+    "body": "注销后，昵称、出生日期等信息将被删除且无法恢复。\n\n• 请先取消 App Store 订阅，注销账号不会自动停止 App Store 扣费。Google Play 订阅在注销账号后会自动关闭下次扣费（当前周期的费用不退还）。\n• 将无法再查看之前的聊天。想保留的照片、语音、视频请提前保存。\n• 你发送的回复将向艺人显示为“已注销的粉丝”。",
     "confirm": "注销",
-    "failed": "注销失败，请重试。"
+    "failed": "注销失败，请重试。",
+    "storeActiveTitle": "你还有正在生效的订阅",
+    "storeActiveBody": "注销账号不会自动停止 {{store}} 扣费。请在注销前到订阅管理中取消。",
+    "storeActiveAndroid": "注销账号后，Google Play 的下次扣费会自动关闭。当前周期的费用不退还；如需立即取消，请到订阅管理中操作。"
   },
   "discover": {
     "tagline": "Closer to what matters.",
@@ -509,7 +512,9 @@
     "demoRole": {
       "agency": "经纪公司",
       "artist": "艺人",
-      "fan": "粉丝",
+      "fan": "粉丝 1",
+      "fan2": "粉丝 2",
+      "former": "原经纪公司",
       "admin": "管理员",
       "email": "用邮箱"
     },
@@ -823,7 +828,8 @@
   },
   "consoleNav": {
     "dashboard": "数据看板",
-    "artists": "旗下艺人"
+    "artists": "旗下艺人",
+    "overview": "概览"
   },
   "consoleAlerts": {
     "anArtist": "旗下艺人",
@@ -1011,5 +1017,96 @@
   "streak": {
     "yearBadge": "1年+",
     "yearBadgeLabel": "订阅超过 1 年的粉丝"
+  },
+  "overview": {
+    "title": "概览",
+    "heroLabel": "本月经纪公司结算预估",
+    "heroSub": "粉丝付款 {{gross}} 中经纪公司分成 {{percent}}%",
+    "heroEmpty": "本月还没有付款",
+    "toSettlement": "查看结算",
+    "subscribers": "订阅中的粉丝",
+    "subscribersSub": "最近{{days}}天走势",
+    "replies": "粉丝回复",
+    "repliesSub": "每条消息 {{value}} 条回复",
+    "repliesNoMessages": "这段时间没有发送消息",
+    "countries": "粉丝国家",
+    "byArtist": "各艺人订阅者",
+    "more": "数据看板"
+  },
+  "settlementSummary": {
+    "payoutLabel": "经纪公司预计结算金额",
+    "share": "分成 {{percent}}%",
+    "nextShare": "{{month}}起 {{percent}}%",
+    "closed": "已结账月份",
+    "openCurrent": "进行中的月份 · 数字会持续变化",
+    "openPast": "尚未结账 · 如有退款可能变化",
+    "sandbox": "含测试付款",
+    "flowTitle": "从粉丝付款到经纪公司分成",
+    "agencyShort": "经纪公司分成",
+    "agencyShare": "经纪公司分成 {{percent}}%",
+    "byArtist": "各艺人预计结算",
+    "pcNote": "按房间的明细表和CSV下载请在电脑上查看"
+  },
+  "compactDashboard": {
+    "trend": "趋势",
+    "trendSubs": "订阅",
+    "trendActivity": "消息",
+    "rank": {
+      "subscribers": "订阅者",
+      "idle": "久未发送",
+      "newSubs": "新订阅",
+      "replies": "回复",
+      "cancellations": "取消",
+      "engagement": "互动"
+    }
+  },
+  "demoView": {
+    "hint": "仅限演示 — 用同一个入场码即可切换",
+    "asFan": "以粉丝视角查看",
+    "asArtist": "以艺人视角查看",
+    "bannerFan": "正在以粉丝视角查看",
+    "bannerArtist": "正在以艺人视角查看",
+    "back": "返回经纪公司",
+    "failed": "切换失败，请稍后再试"
+  },
+  "pcContinue": {
+    "open": "在电脑上继续查看",
+    "menuHint": "复制或发送链接，在大屏幕上打开",
+    "title": "在电脑上一屏就能看全",
+    "body": "在电脑浏览器打开此地址，用同一账号登录。",
+    "bodyDemo": "用同一个入场码直接打开 · 请只发给你的团队",
+    "copy": "复制链接",
+    "copied": "已复制",
+    "share": "分享",
+    "shareMessage": "Toffee 经纪公司页面 — 请在电脑上打开",
+    "close": "关闭"
+  },
+  "connect": {
+    "title": "使用 Toffee 账号登录 {{name}}",
+    "about": "{{name}} 是 Toffee 开发团队 Dessert Lab 的演出票务服务。",
+    "sharedTitle": "将提供给 {{name}} 的信息",
+    "shared1": "昵称和邮箱",
+    "shared2": "是否订阅艺人及连续订阅时长（用于确认优先购票资格）",
+    "notShared": "不会提供付款记录、消息和真实姓名。",
+    "revokeHint": "可随时在 我的 > 已关联的服务 中解除关联。",
+    "agree": "同意并继续",
+    "cancel": "取消",
+    "loginTitle": "使用 Toffee 登录",
+    "loginBody": "登录 Toffee 后将返回要关联的服务。",
+    "loginFirst": "登录 Toffee 并继续",
+    "invalidTitle": "无法关联",
+    "invalidBody": "关联请求无效，请从要关联的服务重新尝试。",
+    "home": "前往 Toffee 首页"
+  },
+  "connected": {
+    "title": "已关联的服务",
+    "hint": "使用 Toffee 账号登录的 Dessert Lab 服务。解除后，该服务将无法再获取订阅信息。",
+    "empty": "没有已关联的服务",
+    "since": "{{date}} 关联",
+    "revoke": "解除关联",
+    "revokeTitle": "要解除与 {{name}} 的关联吗？",
+    "revokeBody": "解除后将无法在 {{name}} 使用 Toffee 订阅者优先购票。如需重新关联，请在 {{name}} 再次使用 Toffee 登录。",
+    "loadFailed": "无法加载已关联的服务",
+    "revokeFailed": "无法解除关联，请稍后再试。"
   }
 }
